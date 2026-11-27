@@ -1,0 +1,67 @@
+﻿@model HospitalManagementSystem.Models.MedicalRecord
+@{
+    ViewData["Title"] = "Prescription - " + Model.Patient?.FullName;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-stat bg-white shadow-sm border-0 p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <div>
+                    <h3 class="fw-bold text-primary mb-0"><i class="bi bi-hospital me-2"></i>Hospital HMS</h3>
+                    <small class="text-muted">Doctor Prescription &amp; Clinical Encounter</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary fs-6">Visit Date: @Model.VisitDate.ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+
+            <div class="row mb-4 p-3 bg-light rounded">
+                <div class="col-sm-6">
+                    <span class="text-muted small text-uppercase">Patient Details</span>
+                    <h5 class="fw-bold text-dark mt-1">@Model.Patient?.FullName</h5>
+                    <div>Phone: @Model.Patient?.Phone</div>
+                    <div>Blood Group: <span class="badge bg-danger-subtle text-danger">@Model.Patient?.BloodGroup</span></div>
+                </div>
+                <div class="col-sm-6 text-sm-end">
+                    <span class="text-muted small text-uppercase">Consulting Doctor</span>
+                    <h5 class="fw-bold text-primary mt-1">@Model.Doctor?.FullName</h5>
+                    <div>@Model.Doctor?.Specialization</div>
+                    <div>License: @Model.Doctor?.LicenseNumber</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <strong class="text-dark">Symptoms &amp; Complaints:</strong>
+                <p class="text-muted mt-1">@Model.Symptoms</p>
+            </div>
+
+            <div class="mb-4">
+                <strong class="text-dark">Clinical Diagnosis:</strong>
+                <div class="alert alert-info py-2 px-3 fw-bold mt-1">@Model.Diagnosis</div>
+            </div>
+
+            <div class="mb-4">
+                <strong class="text-dark"><i class="bi bi-prescription fs-5 text-danger me-1"></i>Prescribed Medications (Rx):</strong>
+                <div class="p-3 bg-light rounded border font-monospace mt-1" style="white-space: pre-wrap;">@Model.PrescribedMedications</div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.TreatmentPlan))
+            {
+                <div class="mb-4">
+                    <strong class="text-dark">Follow-Up &amp; Care Plan:</strong>
+                    <p class="text-muted mt-1">@Model.TreatmentPlan</p>
+                </div>
+            }
+
+            <div class="d-flex justify-content-between pt-3 border-top">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Records
+                </a>
+                <button onclick="window.print()" class="btn btn-primary">
+                    <i class="bi bi-printer me-1"></i> Print Prescription
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

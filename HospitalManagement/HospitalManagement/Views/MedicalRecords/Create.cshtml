@@ -1,0 +1,65 @@
+﻿@model HospitalManagementSystem.Models.MedicalRecord
+@{
+    ViewData["Title"] = "New Medical Record";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-stat bg-white shadow-sm border-0 p-4">
+            <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-file-earmark-plus text-primary me-2"></i>Create Medical Record &amp; Prescription</h4>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="PatientId" class="form-label fw-semibold">Patient</label>
+                        <select asp-for="PatientId" asp-items="ViewBag.PatientId" class="form-select" required>
+                            <option value="">-- Select Patient --</option>
+                        </select>
+                        <span asp-validation-for="PatientId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DoctorId" class="form-label fw-semibold">Attending Doctor</label>
+                        <select asp-for="DoctorId" asp-items="ViewBag.DoctorId" class="form-select" required>
+                            <option value="">-- Select Doctor --</option>
+                        </select>
+                        <span asp-validation-for="DoctorId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="VisitDate" class="form-label fw-semibold">Visit Date</label>
+                        <input asp-for="VisitDate" type="date" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Diagnosis" class="form-label fw-semibold">Diagnosis</label>
+                        <input asp-for="Diagnosis" class="form-control" placeholder="e.g. Hypertension, Migraine" required />
+                        <span asp-validation-for="Diagnosis" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Symptoms" class="form-label fw-semibold">Symptoms &amp; Complaints</label>
+                        <textarea asp-for="Symptoms" class="form-control" rows="2" placeholder="Chest pain, headache, high fever..."></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="PrescribedMedications" class="form-label fw-semibold">Prescribed Medications (Rx)</label>
+                        <textarea asp-for="PrescribedMedications" class="form-control font-monospace" rows="3" placeholder="Paracetamol 500mg (1 tablet 3 times daily), Amlodipine 5mg..." required></textarea>
+                        <span asp-validation-for="PrescribedMedications" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="TreatmentPlan" class="form-label fw-semibold">Treatment / Care Plan</label>
+                        <textarea asp-for="TreatmentPlan" class="form-control" rows="2" placeholder="Follow-up after 7 days, blood test..."></textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> Save Medical Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,80 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Doctor>
+@{
+    ViewData["Title"] = "Doctors";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-person-badge text-primary me-2"></i>Medical Staff &amp; Doctors</h2>
+        <p class="text-muted mb-0">Browse and manage registered physicians and specialists.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary shadow-sm">
+        <i class="bi bi-person-plus me-1"></i> Add Doctor
+    </a>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="card card-stat bg-white text-center p-5 shadow-sm border-0">
+        <div class="display-4 text-muted mb-3"><i class="bi bi-person-slash"></i></div>
+        <h4>No Doctors Found</h4>
+        <p class="text-muted">There are no doctors registered in your database yet.</p>
+        <div class="mt-2">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Register First Doctor
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var doc in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-stat bg-white h-100 border-0 shadow-sm p-3">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="p-3 bg-primary-subtle text-primary rounded-circle">
+                                <i class="bi bi-heart-pulse fs-3"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0 text-dark">@doc.FullName</h5>
+                                <span class="badge bg-primary-subtle text-primary">@doc.Specialization</span>
+                            </div>
+                        </div>
+
+                        <div class="small text-muted mb-3">
+                            <div class="mb-1">
+                                <i class="bi bi-hospital text-info me-2"></i>
+                                <strong>Department:</strong> @(doc.Department?.Name ?? "General Medicine")
+                            </div>
+                            <div class="mb-1">
+                                <i class="bi bi-telephone text-muted me-2"></i> @doc.Phone
+                            </div>
+                            <div class="mb-1">
+                                <i class="bi bi-envelope text-muted me-2"></i> @doc.Email
+                            </div>
+                            <div class="mb-1">
+                                <i class="bi bi-clock text-muted me-2"></i> @doc.AvailableDays
+                            </div>
+                            <div>
+                                <i class="bi bi-cash me-2 text-success"></i>
+                                <strong>Fee:</strong> $@doc.ConsultationFee.ToString("N2")
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                            <span class="badge @(doc.IsActive ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary") px-2 py-1">
+                                @(doc.IsActive ? "Active" : "Inactive")
+                            </span>
+                            <a asp-controller="Appointments" asp-action="Create" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-calendar-plus me-1"></i> Book
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

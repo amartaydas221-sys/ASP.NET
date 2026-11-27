@@ -1,0 +1,98 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Bill>
+@{
+    ViewData["Title"] = "Billing & Invoices";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-receipt text-primary me-2"></i>Billing &amp; Invoices</h2>
+        <p class="text-muted mb-0">Track patient invoices, payment status, and balances.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-circle me-1"></i> Create New Invoice
+    </a>
+</div>
+
+<div class="card card-stat bg-white shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Invoice No.</th>
+                        <th>Patient</th>
+                        <th>Invoice Date</th>
+                        <th>Due Date</th>
+                        <th>Total Amount</th>
+                        <th>Paid Amount</th>
+                        <th>Balance Due</th>
+                        <th>Payment Method</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center py-5 text-muted">
+                                <i class="bi bi-receipt-cutoff fs-2 d-block mb-2"></i>
+                                <h5>No invoices found in the database.</h5>
+                                <a asp-action="Create" class="btn btn-primary mt-2">
+                                    <i class="bi bi-plus-circle me-1"></i> Create First Invoice
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var bill in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-dark">@bill.InvoiceNumber</td>
+                                <td>
+                                    <div class="fw-semibold">@(bill.Patient?.FullName ?? $"Patient #{bill.PatientId}")</div>
+                                    <small class="text-muted">@(bill.Patient?.Phone ?? "")</small>
+                                </td>
+                                <td>@bill.BillingDate.ToString("MMM dd, yyyy")</td>
+                                <td>@bill.DueDate.ToString("MMM dd, yyyy")</td>
+                                <td class="fw-bold text-dark">$@bill.TotalAmount.ToString("N2")</td>
+                                <td class="text-success fw-semibold">$@bill.PaidAmount.ToString("N2")</td>
+                                <td>
+                                    @if (bill.BalanceDue > 0)
+                                    {
+                                        <span class="text-danger fw-bold">$@bill.BalanceDue.ToString("N2")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">$0.00</span>
+                                    }
+                                </td>
+                                <td><span class="badge bg-light text-dark border">@bill.PaymentMethod</span></td>
+                                <td>
+                                    @if (bill.PaymentStatus == "Paid")
+                                    {
+                                        <span class="badge bg-success-subtle text-success px-3 py-2">Paid</span>
+                                    }
+                                    else if (bill.PaymentStatus == "PartiallyPaid")
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning px-3 py-2">Partial</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger px-3 py-2">Pending</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@bill.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

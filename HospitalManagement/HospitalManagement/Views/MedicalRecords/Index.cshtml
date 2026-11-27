@@ -1,0 +1,78 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.MedicalRecord>
+@{
+    ViewData["Title"] = "Medical Records & Prescriptions";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-file-earmark-medical text-primary me-2"></i>Medical Records &amp; Prescriptions</h2>
+        <p class="text-muted mb-0">Patient diagnoses, clinical symptoms, and prescribed medications.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-circle me-1"></i> New Clinical Record
+    </a>
+</div>
+
+<div class="card card-stat bg-white shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Visit Date</th>
+                        <th>Patient</th>
+                        <th>Attending Doctor</th>
+                        <th>Diagnosis</th>
+                        <th>Prescribed Medicine</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-file-earmark-x fs-2 d-block mb-2"></i>
+                                <h5>No medical records found.</h5>
+                                <a asp-action="Create" class="btn btn-primary mt-2">
+                                    <i class="bi bi-plus-circle me-1"></i> Add First Record
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var rec in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">@rec.VisitDate.ToString("MMM dd, yyyy")</div>
+                                    <small class="text-muted">@rec.VisitDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@rec.Patient?.FullName</div>
+                                    <span class="badge bg-danger-subtle text-danger small">@rec.Patient?.BloodGroup</span>
+                                </td>
+                                <td>
+                                    <div class="text-primary fw-medium">@rec.Doctor?.FullName</div>
+                                    <small class="text-muted">@rec.Doctor?.Specialization</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info-subtle text-info fw-bold">@rec.Diagnosis</span>
+                                </td>
+                                <td class="font-monospace small text-truncate" style="max-width: 250px;">
+                                    @rec.PrescribedMedications
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@rec.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View Prescription
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
