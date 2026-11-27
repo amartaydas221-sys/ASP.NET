@@ -1,0 +1,31 @@
+﻿@model IEnumerable<RigCraft.Data.Entities.Product>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container my-5 text-center">
+    <h1 class="display-4 fw-bold">Build Your Ultimate Dream PC</h1>
+    <p class="lead text-muted">Compatible computer components with automated real-time hardware validation.</p>
+    <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-primary btn-lg px-4 gap-3 mt-3">Open Custom PC Builder</a>
+</div>
+
+<div class="container my-4">
+    <h3 class="fw-bold mb-3">Featured Components</h3>
+    <div class="row row-cols-1 row-cols-md-4 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="fw-bold">@item.Name</h6>
+                        <p class="text-muted small">@item.Brand</p>
+                        <h5 class="text-primary">$@item.Price.ToString("N2")</h5>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="btn btn-outline-dark btn-sm w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

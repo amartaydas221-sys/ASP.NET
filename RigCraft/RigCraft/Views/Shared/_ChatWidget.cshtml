@@ -1,0 +1,134 @@
+﻿<!-- Floating Chatbot Widget -->
+<div id="chatWidgetContainer" style="position: fixed; bottom: 25px; right: 25px; z-index: 1050;">
+    <!-- Chat Toggle Button -->
+    <button id="chatToggleBtn" class="btn btn-primary rounded-circle shadow-lg p-3 d-flex align-items-center justify-content-center"
+            style="width: 60px; height: 60px; font-size: 1.6rem;" onclick="toggleChatWindow()">
+        👾
+    </button>
+
+    <!-- Chat Popup Box -->
+    <div id="chatBox" class="card shadow-lg border-0 rounded-4 d-none"
+         style="width: 360px; height: 480px; position: absolute; bottom: 75px; right: 0; overflow: hidden; display: flex; flex-direction: column;">
+
+        <!-- Header -->
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+            <div class="d-flex align-items-center">
+                <span class="fs-4 me-2">🤖</span>
+                <div>
+                    <h6 class="mb-0 fw-bold">RigBot Assistant</h6>
+                    <small class="text-success">● Online</small>
+                </div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" onclick="toggleChatWindow()"></button>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chatMessages" class="card-body p-3 overflow-auto flex-grow-1 bg-light" style="font-size: 0.9rem;">
+            <!-- Welcome Bot Message -->
+            <div class="d-flex mb-3">
+                <div class="bg-white p-3 rounded-3 shadow-sm border text-dark" style="max-width: 85%;">
+                    Hello! I'm <strong>RigBot</strong>. Ask me for hardware recommendations, compatibility advice, or payment questions!
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Footer -->
+        <div class="card-footer bg-white border-top p-2">
+            <form id="chatForm" onsubmit="sendChatMessage(event)" class="d-flex gap-2">
+                <input type="text" id="chatInput" class="form-control rounded-pill px-3" placeholder="Ask about GPU, CPU, bKash..." autocomplete="off" />
+                <button type="submit" class="btn btn-primary rounded-circle px-3">➤</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleChatWindow() {
+        const box = document.getElementById("chatBox");
+        box.classList.toggle("d-none");
+        if (!box.classList.contains("d-none")) {
+            document.getElementById("chatInput").focus();
+        }
+    }
+
+    async function sendChatMessage(e) {
+        e.preventDefault();
+        const input = document.getElementById("chatInput");
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        const messagesContainer = document.getElementById("chatMessages");
+
+        // 1. Append User Message
+        messagesContainer.innerHTML += `
+            <div class="d-flex justify-content-end mb-3">
+                <div class="bg-primary text-white p-2 px-3 rounded-3 shadow-sm" style="max-width: 85%;">
+                    ${escapeHtml(msg)}
+                </div>
+            </div>`;
+        input.value = "";
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        // 2. Typing indicator
+        const typingId = "typing_" + Date.now();
+        messagesContainer.innerHTML += `
+            <div id="${typingId}" class="d-flex mb-3">
+                <div class="bg-white p-2 px-3 rounded-3 shadow-sm border text-muted small">
+                    RigBot is thinking...
+                </div>
+            </div>`;
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        try {
+            // 3. Call Chat API
+            const res = await fetch("/api/chat/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: msg })
+            });
+            const data = await res.json();
+
+            // Remove typing indicator
+            document.getElementById(typingId)?.remove();
+
+            // Build suggestions HTML if present
+            let suggestionsHtml = "";
+            if (data.suggestions && data.suggestions.length > 0) {
+                suggestionsHtml = `<div class="mt-2 pt-2 border-top">`;
+                data.suggestions.forEach(item => {
+                    suggestionsHtml += `
+                        <div class="d-flex justify-content-between align-items-center mb-1 small">
+                            <span class="text-truncate" style="max-width: 170px;">${escapeHtml(item.name)}</span>
+                            <span class="badge bg-primary">$${item.price.toFixed(2)}</span>
+                        </div>`;
+                });
+                suggestionsHtml += `</div>`;
+            }
+
+            // 4. Append Bot Response
+            messagesContainer.innerHTML += `
+                <div class="d-flex mb-3">
+                    <div class="bg-white p-3 rounded-3 shadow-sm border text-dark" style="max-width: 85%;">
+                        ${data.reply}
+                        ${suggestionsHtml}
+                    </div>
+                </div>`;
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        } catch (err) {
+            document.getElementById(typingId)?.remove();
+            messagesContainer.innerHTML += `
+                <div class="d-flex mb-3">
+                    <div class="bg-danger text-white p-2 px-3 rounded-3 small">
+                        Failed to connect to RigBot. Please try again.
+                    </div>
+                </div>`;
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.innerText = text;
+        return div.innerHTML;
+    }
+</script>

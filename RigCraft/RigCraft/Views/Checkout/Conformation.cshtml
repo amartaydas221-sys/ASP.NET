@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<div class="container my-5 text-center" style="max-width: 650px;">
+    <div class="card p-5 shadow-sm border-0">
+        <div class="text-success mb-3" style="font-size: 4rem;">✔</div>
+        <h2 class="fw-bold text-dark mb-2">Thank You for Your Order!</h2>
+        <p class="text-muted fs-5">
+            Your computer hardware order has been placed and is now being processed.
+        </p>
+
+        <div class="card bg-light border-0 my-4 text-start p-4">
+            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                <span class="text-muted">Order ID:</span>
+                <span class="fw-bold text-primary">#@ViewBag.OrderId</span>
+            </div>
+            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                <span class="text-muted">Customer Name:</span>
+                <span class="fw-semibold">@ViewBag.CustomerName</span>
+            </div>
+            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                <span class="text-muted">Email:</span>
+                <span class="fw-semibold">@ViewBag.CustomerEmail</span>
+            </div>
+            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                <span class="text-muted">Shipping Address:</span>
+                <span class="fw-semibold text-end" style="max-width: 320px;">@ViewBag.ShippingAddress</span>
+            </div>
+            <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+                <span class="text-muted">Order Status:</span>
+                <span class="badge bg-success">@ViewBag.OrderStatus</span>
+            </div>
+            <div class="d-flex justify-content-between pt-2 fs-5 fw-bold text-dark">
+                <span>Total Amount:</span>
+                <span class="text-success">$@(((decimal)(ViewBag.TotalAmount ?? 0)).ToString("N2"))</span>
+            </div>
+        </div>
+
+        <p class="text-muted small mb-4">
+            A confirmation receipt and tracking number have been sent to <strong>@ViewBag.CustomerEmail</strong>.
+        </p>
+
+        <div class="d-flex gap-3 justify-content-center">
+            <a asp-controller="PcBuilder" asp-action="Index" class="btn btn-primary btn-lg px-4">
+                🛠️ Custom PC Builder
+            </a>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                Parts Catalog
+            </a>
+        </div>
+    </div>
+</div>

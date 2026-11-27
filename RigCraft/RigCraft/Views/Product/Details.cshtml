@@ -1,0 +1,93 @@
+﻿@model RigCraft.Data.Entities.Product
+@{
+    ViewData["Title"] = $"{Model.Name} - Specifications";
+}
+
+<div class="container my-5" style="max-width: 850px;">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index">Parts Catalog</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="card p-4 shadow-sm border-0">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+                <span class="badge bg-dark mb-2">@Model.Category.Name</span>
+                <h2 class="fw-bold mb-1">@Model.Name</h2>
+                <h6 class="text-muted">Manufacturer: <strong>@Model.Brand</strong></h6>
+            </div>
+            <div class="text-end">
+                <h2 class="text-primary fw-bold mb-0">$@Model.Price.ToString("N2")</h2>
+                <span class="badge @(Model.StockQuantity > 0 ? "bg-success" : "bg-danger")">
+                    @(Model.StockQuantity > 0 ? "In Stock" : "Out of Stock")
+                </span>
+            </div>
+        </div>
+
+        <hr />
+
+        <div class="my-3">
+            <h5 class="fw-bold">Description</h5>
+            <p class="text-muted lead fs-6">
+                @(Model.Description ?? "No description provided for this component.")
+            </p>
+        </div>
+
+        <div class="my-3">
+            <h5 class="fw-bold mb-3">Hardware Technical Specifications</h5>
+            <table class="table table-bordered">
+                <tbody>
+                    @if (!string.IsNullOrEmpty(Model.SocketType))
+                    {
+                        <tr>
+                            <th class="bg-light" style="width: 35%;">CPU Socket</th>
+                            <td>@Model.SocketType</td>
+                        </tr>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.RamType))
+                    {
+                        <tr>
+                            <th class="bg-light">Memory Standard</th>
+                            <td>@Model.RamType</td>
+                        </tr>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.FormFactor))
+                    {
+                        <tr>
+                            <th class="bg-light">Form Factor</th>
+                            <td>@Model.FormFactor</td>
+                        </tr>
+                    }
+                    @if (Model.WattageDraw > 0)
+                    {
+                        <tr>
+                            <th class="bg-light">Estimated Power Draw</th>
+                            <td>@Model.WattageDraw Watts</td>
+                        </tr>
+                    }
+                    @if (Model.PsuWattage > 0)
+                    {
+                        <tr>
+                            <th class="bg-light">Power Output Capacity</th>
+                            <td>@Model.PsuWattage Watts</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex gap-3 mt-4 pt-3 border-top">
+            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="flex-grow-1">
+                <input type="hidden" name="productId" value="@Model.ProductId" />
+                <button type="submit" class="btn btn-success btn-lg w-100" @(Model.StockQuantity == 0 ? "disabled" : "")>
+                    🛒 Add to Shopping Cart
+                </button>
+            </form>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                Back to Catalog
+            </a>
+        </div>
+    </div>
+</div>

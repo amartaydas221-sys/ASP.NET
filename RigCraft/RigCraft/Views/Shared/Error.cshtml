@@ -1,0 +1,12 @@
+﻿@model RigCraft.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container my-5">
+    <h1 class="text-danger">An error occurred while processing your request.</h1>
+    @if (Model.ShowRequestId)
+    {
+        <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+    }
+</div>

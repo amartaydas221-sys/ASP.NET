@@ -1,0 +1,62 @@
+﻿@model IEnumerable<RigCraft.Data.Entities.Product>
+@{
+    ViewData["Title"] = $"Select {ViewBag.CategoryName}";
+}
+
+<div class="container my-4">
+    <h2 class="fw-bold">Select @ViewBag.CategoryName</h2>
+    <hr />
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@item.Name</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">@item.Brand</h6>
+                        <p class="card-text mb-2">
+                            @if (!string.IsNullOrEmpty(item.SocketType))
+                            {
+                                <span class="badge bg-secondary">Socket: @item.SocketType</span>
+                            }
+                            @if (!string.IsNullOrEmpty(item.RamType))
+                            {
+                                <span class="badge bg-info text-dark">Memory: @item.RamType</span>
+                            }
+                            @if (!string.IsNullOrEmpty(item.FormFactor))
+                            {
+                                <span class="badge bg-dark">Form Factor: @item.FormFactor</span>
+                            }
+                            @if (item.PsuWattage > 0)
+                            {
+                                <span class="badge bg-warning text-dark">@item.PsuWattage W</span>
+                            }
+                        </p>
+                        <h4 class="text-primary">$@item.Price.ToString("N2")</h4>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        @{
+                            var targetCpuId = ViewBag.CategorySlug == "cpu" ? item.ProductId : ViewBag.CpuId;
+                            var targetMoboId = ViewBag.CategorySlug == "motherboard" ? item.ProductId : ViewBag.MoboId;
+                            var targetRamId = ViewBag.CategorySlug == "ram" ? item.ProductId : ViewBag.RamId;
+                            var targetGpuId = ViewBag.CategorySlug == "gpu" ? item.ProductId : ViewBag.GpuId;
+                            var targetPsuId = ViewBag.CategorySlug == "psu" ? item.ProductId : ViewBag.PsuId;
+                            var targetCaseId = ViewBag.CategorySlug == "case" ? item.ProductId : ViewBag.CaseId;
+                        }
+                        <a asp-action="Index"
+                           asp-route-cpuId="@targetCpuId"
+                           asp-route-moboId="@targetMoboId"
+                           asp-route-ramId="@targetRamId"
+                           asp-route-gpuId="@targetGpuId"
+                           asp-route-psuId="@targetPsuId"
+                           asp-route-caseId="@targetCaseId"
+                           class="btn btn-primary w-100">
+                            Select This Component
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
