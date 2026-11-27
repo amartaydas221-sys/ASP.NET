@@ -1,0 +1,25 @@
+﻿@model List<Major>
+<h4>Major List</h4>
+
+<table class="table table-bordered">
+	<tr>
+		
+			<th>Id</th>
+			<th>Name</th>
+			<th>Total Credits</th>
+			<th>Total Tution Fees</th>
+		   <th>per Credit Fees</th>
+		</tr>
+	@foreach(var major in Model)
+	{
+		<tr>
+			<td>@major.Id</td>
+			<td>@major.Title</td>
+			<td>@major.TotalCredit</td>
+			<td>@major.TotalTutionFee</td>
+			<td>@(major.TotalTutionFee / major.TotalCredit)</td>
+		</tr>
+}
+</table>
+
+	
