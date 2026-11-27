@@ -1,0 +1,73 @@
+﻿@model BookStore.Models.CommunityHubViewModel
+@{
+    ViewData["Title"] = "Student Community - EduShelf";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Student Academic Community</h2>
+            <p class="text-muted mb-0">Ask questions, share syllabus insights, and discuss textbooks with university peers.</p>
+        </div>
+    </div>
+
+    <!-- Trending Tags -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <span class="fw-semibold text-muted align-self-center me-2">Trending:</span>
+        @foreach (var tag in Model.TrendingTags)
+        {
+            <span class="badge bg-light text-primary border rounded-pill px-3 py-2">@tag</span>
+        }
+    </div>
+
+    <!-- Posts Feed -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            @foreach (var post in Model.Posts)
+            {
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <div>
+                                <span class="fw-bold">@post.AuthorName</span>
+                                <small class="text-muted ms-1">• @post.AuthorUniversity</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary">@post.Category</span>
+                    </div>
+
+                    <h5 class="fw-bold mt-2">@post.Title</h5>
+                    <p class="text-muted">@post.Content</p>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        @foreach (var tag in post.Tags)
+                        {
+                            <span class="badge bg-light text-secondary border">@tag</span>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3 small text-muted">
+                        <span><i class="bi bi-heart text-danger me-1"></i> @post.LikesCount Likes</span>
+                        <span><i class="bi bi-chat-left-dots text-primary me-1"></i> @post.CommentsCount Comments</span>
+                        <span>@post.CreatedAt.ToString("dd MMM yyyy")</span>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3">Filter by Category</h5>
+                <div class="list-group list-group-flush">
+                    <a asp-action="Index" class="list-group-item list-group-item-action @(string.IsNullOrEmpty(Model.SelectedCategory) ? "active" : "")">All Topics</a>
+                    <a asp-action="Index" asp-route-category="Book Advice" class="list-group-item list-group-item-action @(Model.SelectedCategory == "Book Advice" ? "active" : "")">Book Advice</a>
+                    <a asp-action="Index" asp-route-category="Study Materials" class="list-group-item list-group-item-action @(Model.SelectedCategory == "Study Materials" ? "active" : "")">Study Materials</a>
+                    <a asp-action="Index" asp-route-category="Career Guidance" class="list-group-item list-group-item-action @(Model.SelectedCategory == "Career Guidance" ? "active" : "")">Career Guidance</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

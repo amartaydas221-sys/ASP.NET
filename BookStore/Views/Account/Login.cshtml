@@ -1,0 +1,112 @@
+﻿@model BookStore.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Sign In - EduShelf";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-warning bg-gradient text-dark text-center py-4 border-0">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white rounded-circle shadow-sm mb-2" style="width: 60px; height: 60px;">
+                        <span style="font-size: 28px;">🎓</span>
+                    </div>
+                    <h4 class="fw-bold mb-1">EduShelf Portal</h4>
+                    <p class="text-muted small mb-0">Sign in to Student Portal or Admin Console</p>
+                </div>
+
+                <div class="card-body p-4">
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+                    {
+                        <div class="alert alert-danger py-2 small mb-3">
+                            <div asp-validation-summary="All" class="text-danger mb-0"></div>
+                        </div>
+                    }
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success py-2 small mb-3">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    <!-- Standard Login Form (Works for both Student and Admin) -->
+                    <form asp-controller="Account" asp-action="Login" method="post" asp-route-returnUrl="@ViewData["ReturnUrl"]">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label small fw-semibold text-secondary">Email Address or ID</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">📧</span>
+                                <input asp-for="Email" class="form-control border-start-0 ps-0" placeholder="student@edushelf.com or admin@edushelf.com" required autofocus />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label asp-for="Password" class="form-label small fw-semibold text-secondary mb-0">Password</label>
+                                <a href="#" class="text-decoration-none small text-muted">Forgot?</a>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted">🔒</span>
+                                <input asp-for="Password" type="password" class="form-control border-start-0 ps-0" placeholder="••••••••" required />
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="RememberMe" class="form-check-input" type="checkbox" id="rememberMe">
+                            <label class="form-check-label small text-muted" for="rememberMe">
+                                Remember this device
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3 mb-3 shadow-sm">
+                            Sign In →
+                        </button>
+                    </form>
+
+                    <div class="position-relative text-center my-3">
+                        <hr class="text-muted" />
+                        <span class="position-absolute top-50 start-50 translate-middle bg-white px-2 small text-muted">1-Click Dev Logins</span>
+                    </div>
+
+                    <!-- Fast Demo Student Login -->
+                    <form asp-controller="Account" asp-action="QuickDemoLogin" method="post" class="mb-2">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-secondary w-100 py-2 small fw-semibold rounded-3">
+                            🎓 Quick Login as Demo Student
+                        </button>
+                    </form>
+
+                    <!-- Fast Admin Login -->
+                    <form asp-controller="Account" asp-action="QuickAdminLogin" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-dark w-100 py-2 small fw-semibold rounded-3 shadow-sm">
+                            🛡️ Quick Login as Admin
+                        </button>
+                    </form>
+
+                    <!-- Credentials hint for reference -->
+                    <div class="mt-3 p-2 bg-light rounded text-center small text-muted" style="font-size: 11px;">
+                        <span>Admin Login: <strong>admin@edushelf.com</strong> | <strong>Admin123!</strong></span>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light text-center py-3 border-0">
+                    <span class="small text-muted">New student to EduShelf? </span>
+                    <a asp-controller="Account" asp-action="Register" class="small fw-bold text-decoration-none text-primary">Create Account</a>
+                </div>
+            </div>
+
+            <div class="text-center mt-3">
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none small text-muted">
+                    ← Back to Bookstore Catalog
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+﻿@model BookStore.Models.StudyPlannerViewModel
+@{
+    ViewData["Title"] = "Smart Study Planner - EduShelf";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Smart Study Planner</h2>
+            <p class="text-muted mb-0">Track textbook reading targets and exam schedules.</p>
+        </div>
+        <div class="text-end">
+            <span class="fs-4 fw-bold text-primary">@Model.CompletionPercentage%</span>
+            <div class="small text-muted">Weekly Goal Complete</div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress mb-4 rounded-pill" style="height: 12px;">
+        <div class="progress-bar bg-primary" role="progressbar" style="width: @Model.CompletionPercentage%;"></div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h5 class="fw-bold mb-3">Tasks for Current Week</h5>
+        <div class="list-group list-group-flush">
+            @foreach (var task in Model.WeeklyTasks)
+            {
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                    <div class="form-check">
+                        <form asp-action="ToggleTask" method="post" class="d-inline">
+                            <input type="hidden" name="taskId" value="@task.Id" />
+                            <input class="form-check-input" type="checkbox" checked="@task.IsCompleted" onchange="this.form.submit()">
+                            <label class="form-check-label ms-2 @(task.IsCompleted ? "text-decoration-line-through text-muted" : "fw-semibold")">
+                                <span class="badge bg-primary-subtle text-primary me-1">@task.CourseName</span>
+                                @task.TaskDescription
+                            </label>
+                        </form>
+                        <div class="small text-muted ms-4 ps-2">@task.DayOfWeek • @task.TimeSlot</div>
+                    </div>
+                    <span class="badge @(task.IsCompleted ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning")">
+                        @(task.IsCompleted ? "Completed" : "Pending")
+                    </span>
+                </div>
+            }
+        </div>
+    </div>
+</div>

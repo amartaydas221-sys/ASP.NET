@@ -1,0 +1,174 @@
+﻿@model BookStore.Data.Entities.Quiz
+@{
+    ViewData["Title"] = Model.Title + " - Quiz";
+    var questions = Model.QuizQuestions?.ToList() ?? new List<BookStore.Data.Entities.QuizQuestion>();
+}
+
+<div class="container py-4">
+
+    <!-- Sticky 10-Minute Banner & Countdown Timer -->
+    <div class="sticky-top pt-2 pb-3 mb-3 bg-white" style="z-index: 1020;">
+        <div class="card shadow-sm border-0 rounded-4 bg-light p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fs-4">⚠️</span>
+                    <div>
+                        <strong class="text-danger small d-block">Time Limit: 10 Minutes</strong>
+                        <span class="text-muted small">
+                            After 10 minutes, all questions will go blank and your answers will be automatically submitted for results.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small fw-bold text-secondary text-uppercase">Time Left:</span>
+                    <div id="timerBadge" class="badge bg-danger fs-5 px-3 py-2 rounded-pill font-monospace shadow-sm">
+                        ⏱️ <span id="timeDisplay">10:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Header -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4 overflow-hidden">
+        <div class="card-body bg-primary text-white p-4 d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-white text-primary mb-2 px-3 py-1 rounded-pill fw-bold">
+                    @(Model.Subject ?? "Computer Science")
+                </span>
+                <h3 class="fw-bold mb-1">@Model.Title</h3>
+                <p class="mb-0 text-white-50 small">
+                    Answer all multiple-choice questions before the 10-minute timer expires.
+                </p>
+            </div>
+            <div class="text-end mt-3 mt-md-0">
+                <span class="badge bg-dark bg-opacity-50 px-3 py-2 rounded-pill fs-6">
+                    📝 @questions.Count Questions
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeout Alert (Shown when 10 min expires) -->
+    <div id="timeUpBanner" class="alert alert-danger py-4 text-center rounded-4 shadow-sm d-none">
+        <h4 class="fw-bold mb-1">⏳ Time is Up! (10 Minutes Over)</h4>
+        <p class="mb-0">Questions have been cleared. Submitting your answers now to display your results...</p>
+        <div class="spinner-border text-danger mt-3" role="status"></div>
+    </div>
+
+    <!-- Quiz Submission Form -->
+    <form id="quizForm" asp-controller="Quiz" asp-action="Submit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="quizId" value="@Model.Id" />
+
+        <!-- Questions Container (Blanked out automatically when timer hits 0) -->
+        <div id="questionsContainer" class="d-flex flex-column gap-4">
+            @for (int i = 0; i < questions.Count; i++)
+            {
+                var q = questions[i];
+                <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                    <div class="card-header bg-light border-0 py-3 d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-primary">Question @(i + 1) of @questions.Count</span>
+                        <span class="badge bg-secondary-subtle text-secondary rounded-pill">1 Point</span>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <h5 class="fw-semibold text-dark mb-4">@q.QuestionText</h5>
+
+                        <div class="d-flex flex-column gap-2">
+                            <!-- Option A -->
+                            <label class="form-check p-3 rounded-3 border bg-white d-flex align-items-center gap-3 cursor-pointer option-label">
+                                <input class="form-check-input ms-0 mt-0" type="radio" name="answers[@q.Id]" value="A" id="q_@(q.Id)_A" />
+                                <span class="fw-bold text-secondary">A.</span>
+                                <span class="text-dark">@q.OptionA</span>
+                            </label>
+
+                            <!-- Option B -->
+                            <label class="form-check p-3 rounded-3 border bg-white d-flex align-items-center gap-3 cursor-pointer option-label">
+                                <input class="form-check-input ms-0 mt-0" type="radio" name="answers[@q.Id]" value="B" id="q_@(q.Id)_B" />
+                                <span class="fw-bold text-secondary">B.</span>
+                                <span class="text-dark">@q.OptionB</span>
+                            </label>
+
+                            <!-- Option C -->
+                            <label class="form-check p-3 rounded-3 border bg-white d-flex align-items-center gap-3 cursor-pointer option-label">
+                                <input class="form-check-input ms-0 mt-0" type="radio" name="answers[@q.Id]" value="C" id="q_@(q.Id)_C" />
+                                <span class="fw-bold text-secondary">C.</span>
+                                <span class="text-dark">@q.OptionC</span>
+                            </label>
+
+                            <!-- Option D -->
+                            <label class="form-check p-3 rounded-3 border bg-white d-flex align-items-center gap-3 cursor-pointer option-label">
+                                <input class="form-check-input ms-0 mt-0" type="radio" name="answers[@q.Id]" value="D" id="q_@(q.Id)_D" />
+                                <span class="fw-bold text-secondary">D.</span>
+                                <span class="text-dark">@q.OptionD</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Submit Footer -->
+        <div id="submitFooter" class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+            <a asp-controller="Quiz" asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                ← Exit Quiz
+            </a>
+            <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 fw-bold shadow-sm">
+                Submit Quiz Answers ✓
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- 10-Minute Countdown & Auto-Blank Script -->
+<script>
+    let totalSeconds = 10 * 60; // 10 minutes = 600s
+    const timeDisplay = document.getElementById('timeDisplay');
+    const timerBadge = document.getElementById('timerBadge');
+    const quizForm = document.getElementById('quizForm');
+    const questionsContainer = document.getElementById('questionsContainer');
+    const submitFooter = document.getElementById('submitFooter');
+    const timeUpBanner = document.getElementById('timeUpBanner');
+
+    const countdownInterval = setInterval(function () {
+        totalSeconds--;
+
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        timeDisplay.textContent = (minutes < 10 ? '0' + minutes : minutes) + ':' + (seconds < 10 ? '0' + seconds : seconds);
+
+        // Warning color changes
+        if (totalSeconds <= 120 && totalSeconds > 30) {
+            timerBadge.className = 'badge bg-warning text-dark fs-5 px-3 py-2 rounded-pill font-monospace shadow-sm';
+        } else if (totalSeconds <= 30) {
+            timerBadge.className = 'badge bg-danger fs-5 px-3 py-2 rounded-pill font-monospace shadow-sm animate-pulse';
+        }
+
+        // When 10 minutes expire:
+        if (totalSeconds <= 0) {
+            clearInterval(countdownInterval);
+
+            // Blank out all questions immediately
+            questionsContainer.innerHTML = '';
+            submitFooter.classList.add('d-none');
+            timeUpBanner.classList.remove('d-none');
+
+            // Auto-submit form to display result
+            setTimeout(function () {
+                quizForm.submit();
+            }, 1000);
+        }
+    }, 1000);
+</script>
+
+<style>
+    .cursor-pointer { cursor: pointer; }
+    .option-label:hover {
+        background-color: #f8fafc !important;
+        border-color: #0d6efd !important;
+    }
+    @@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .animate-pulse { animation: pulse 1s infinite; }
+</style>

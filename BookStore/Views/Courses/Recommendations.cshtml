@@ -1,0 +1,99 @@
+﻿@model BookStore.Models.CourseRecommendationViewModel
+@{
+    ViewData["Title"] = "Course Syllabus Book Matching - EduShelf";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold">Smart Course Recommendations</h2>
+        <p class="text-muted">Select your university and semester syllabus to discover required and supplementary textbooks.</p>
+    </div>
+
+    <!-- Syllabus Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">University</label>
+                <select name="university" class="form-select">
+                    <option value="AIUB" selected="@(Model.SelectedUniversity == "AIUB" ? "selected" : null)">AIUB</option>
+                    <option value="BUET" selected="@(Model.SelectedUniversity == "BUET" ? "selected" : null)">BUET</option>
+                    <option value="DU" selected="@(Model.SelectedUniversity == "DU" ? "selected" : null)">Dhaka University</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Department</label>
+                <select name="department" class="form-select">
+                    <option value="CSE" selected="@(Model.SelectedDepartment == "CSE" ? "selected" : null)">CSE</option>
+                    <option value="EEE" selected="@(Model.SelectedDepartment == "EEE" ? "selected" : null)">EEE</option>
+                    <option value="BBA" selected="@(Model.SelectedDepartment == "BBA" ? "selected" : null)">BBA</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Semester</label>
+                <select name="semester" class="form-select">
+                    <option value="1st Semester">1st Semester</option>
+                    <option value="2nd Semester">2nd Semester</option>
+                    <option value="3rd Semester" selected="@(Model.SelectedSemester == "3rd Semester" ? "selected" : null)">3rd Semester</option>
+                    <option value="4th Semester">4th Semester</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100 fw-bold py-2">Load Syllabus Courses</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Courses List & Selected Course Books -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h5 class="fw-bold mb-3">Enrolled Courses</h5>
+                <div class="list-group list-group-flush">
+                    @foreach (var c in Model.Courses)
+                    {
+                        <a asp-action="Recommendations"
+                           asp-route-university="@Model.SelectedUniversity"
+                           asp-route-department="@Model.SelectedDepartment"
+                           asp-route-semester="@Model.SelectedSemester"
+                           asp-route-courseId="@c.Id"
+                           class="list-group-item list-group-item-action @(Model.SelectedCourseId == c.Id ? "active" : "") rounded-3 mb-1">
+                            <div class="fw-bold">@c.CourseCode</div>
+                            <div class="small">@c.Title</div>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            @if (Model.SelectedCourse != null)
+            {
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-primary-subtle text-primary">
+                    <h4 class="fw-bold mb-1">@Model.SelectedCourse.CourseCode: @Model.SelectedCourse.Title</h4>
+                    <p class="mb-0 text-muted">@Model.SelectedCourse.Description</p>
+                </div>
+
+                <h5 class="fw-bold mb-3">Faculty & Syllabus Recommended Textbooks</h5>
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    @foreach (var rec in Model.Recommendations)
+                    {
+                        <div class="col">
+                            <div class="card h-100 border-0 shadow-sm rounded-4 p-3 d-flex flex-column">
+                                <span class="badge bg-warning text-dark align-self-start mb-2">@rec.RecommendationType</span>
+                                <h6 class="fw-bold">@rec.Book.Title</h6>
+                                <p class="text-muted small mb-1">Author: @rec.Book.Author (@rec.Book.Edition)</p>
+                                <div class="mt-auto pt-3 d-flex justify-content-between align-items-center border-top">
+                                    <span class="fs-5 fw-bold text-primary">৳@rec.Book.Price</span>
+                                    <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                                        <input type="hidden" name="bookId" value="@rec.Book.Id" />
+                                        <button type="submit" class="btn btn-sm btn-primary">Add to Cart</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

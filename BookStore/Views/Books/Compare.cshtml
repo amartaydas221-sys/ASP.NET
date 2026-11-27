@@ -1,0 +1,111 @@
+﻿@model BookStore.Models.BookCompareViewModel
+@{
+    ViewData["Title"] = "Compare Textbooks - EduShelf";
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <h2 class="fw-bold mb-1">Compare Academic Textbooks</h2>
+    <p class="text-muted mb-4">Evaluate differences in curriculum coverage, edition changes, and student ratings.</p>
+
+    <!-- Compare Selection Form -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <form method="get" asp-controller="Books" asp-action="Compare" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-bold small text-muted">Book 1</label>
+                <select name="b1" class="form-select rounded-3 py-2">
+                    @foreach (var book in Model.AvailableBooks)
+                    {
+                        <option value="@book.Id" selected="@(book.Id == Model.Book1Id)">
+                            @book.Title (@book.Author)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label fw-bold small text-muted">Book 2</label>
+                <select name="b2" class="form-select rounded-3 py-2">
+                    @foreach (var book in Model.AvailableBooks)
+                    {
+                        <option value="@book.Id" selected="@(book.Id == Model.Book2Id)">
+                            @book.Title (@book.Author)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-semibold">Compare</button>
+            </div>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.RecommendedChoice))
+    {
+        <!-- Recommendation Highlight -->
+        <div class="alert alert-primary border-0 rounded-4 p-3 mb-4 d-flex align-items-center gap-3 shadow-sm">
+            <span class="fs-4"></span>
+            <div>
+                <strong class="d-block text-primary">Recommended Choice: @Model.RecommendedChoice</strong>
+                <span class="small text-muted">@Model.RecommendationReason</span>
+            </div>
+        </div>
+    }
+
+    @if (Model.Book1 != null && Model.Book2 != null)
+    {
+        <!-- Comparison Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 20%;" class="ps-4">Feature</th>
+                            <th style="width: 40%;" class="fw-bold text-dark fs-6">@Model.Book1.Title</th>
+                            <th style="width: 40%;" class="fw-bold text-dark fs-6">@Model.Book2.Title</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold text-muted ps-4">Author</td>
+                            <td>@Model.Book1.Author</td>
+                            <td>@Model.Book2.Author</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-muted ps-4">Subject / Domain</td>
+                            <td>@(Model.Book1.Subject ?? Model.Book1.Category)</td>
+                            <td>@(Model.Book2.Subject ?? Model.Book2.Category)</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-muted ps-4">Edition</td>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Book1.Edition) ? "Standard" : Model.Book1.Edition)</td>
+                            <td>@(string.IsNullOrWhiteSpace(Model.Book2.Edition) ? "Standard" : Model.Book2.Edition)</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-muted ps-4">Price</td>
+                            <td class="fw-bold text-primary fs-5">৳@Model.Book1.Price.ToString("F2")</td>
+                            <td class="fw-bold text-primary fs-5">৳@Model.Book2.Price.ToString("F2")</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-muted ps-4">Rating</td>
+                            <td>
+                                <span class="text-warning">★</span> @Model.Book1.Rating.ToString("0.0") / 5.0
+                            </td>
+                            <td>
+                                <span class="text-warning">★</span> @Model.Book2.Rating.ToString("0.0") / 5.0
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-muted ps-4">Action</td>
+                            <td>
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookId="@Model.Book1.Id" class="btn btn-primary btn-sm rounded-3 px-4 py-2">Add to Cart</a>
+                            </td>
+                            <td>
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-bookId="@Model.Book2.Id" class="btn btn-primary btn-sm rounded-3 px-4 py-2">Add to Cart</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

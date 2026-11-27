@@ -1,0 +1,280 @@
+﻿@model BookStore.Models.AiAssistantViewModel
+@{
+    ViewData["Title"] = "AI Academic Advisor - EduShelf";
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-3 border-bottom gap-3">
+        <div>
+            <h3 class="fw-bold mb-1 text-primary d-flex align-items-center gap-2">
+                <span>*</span> AI Academic Advisor
+            </h3>
+            <p class="text-muted small mb-0">
+                Intelligent syllabus guidance, textbook recommendations, and study roadmaps powered by AI.
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <!-- AI Badge -->
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold shadow-sm">
+                🤖 Powered by EduShelf AI
+            </span>
+            <!-- Clear Chat Button -->
+            <form asp-controller="AiAssistant" asp-action="ClearChat" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3" title="Clear chat history">
+                    🔄 Reset Chat
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Chat Interface -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden d-flex flex-column" style="height: 620px;">
+
+                <!-- Chat Message History -->
+                <div class="card-body overflow-auto p-4 flex-grow-1" id="chatContainer" style="background-color: #f8fafc;">
+
+                    <!-- Welcome AI Message -->
+                    <div class="d-flex mb-3">
+                        <div class="me-2 mt-1">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; font-size: 18px;">
+                                🤖
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded-4 shadow-sm border" style="max-width: 82%;">
+                            <div class="fw-semibold text-primary small mb-1">EduShelf AI Advisor</div>
+                            <p class="mb-0 small text-dark">
+                                Hello! I'm your AI Academic Advisor. Ask me anything about textbook recommendations, algorithm breakdowns, course prerequisites, exam preparation, or study plans!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Conversation History -->
+                    @if (Model?.Messages != null && Model.Messages.Any())
+                    {
+                        @foreach (var msg in Model.Messages)
+                        {
+                            @if (msg.IsUser)
+                            {
+                                <div class="d-flex justify-content-end mb-3">
+                                    <div class="bg-primary text-white p-3 rounded-4 shadow-sm" style="max-width: 82%;">
+                                        <div class="fw-semibold small text-white-50 mb-1">You</div>
+                                        <p class="mb-0 small" style="white-space: pre-wrap;">@msg.Content</p>
+                                    </div>
+                                    <div class="ms-2 mt-1">
+                                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; font-size: 16px;">
+                                            🎓
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex mb-3">
+                                    <div class="me-2 mt-1">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; font-size: 18px;">
+                                            🤖
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-3 rounded-4 shadow-sm border" style="max-width: 82%;">
+                                        <div class="fw-semibold text-primary small mb-1 d-flex justify-content-between">
+                                            <span>EduShelf AI</span>
+                                            <span class="text-muted fw-normal" style="font-size: 11px;">@msg.Timestamp.ToString("t")</span>
+                                        </div>
+                                        <!-- Formatted Response via Marked.js -->
+                                        <div class="small text-dark ai-markdown-content" style="line-height: 1.6;">@msg.Content</div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    }
+
+                    <!-- Real-time Thinking Indicator -->
+                    <div id="aiThinking" class="d-none mb-3">
+                        <div class="d-flex">
+                            <div class="me-2 mt-1">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 38px; height: 38px; font-size: 18px;">
+                                    🤖
+                                </div>
+                            </div>
+                            <div class="bg-white p-3 rounded-4 shadow-sm border" style="max-width: 82%;">
+                                <div class="fw-semibold text-primary small mb-1">EduShelf AI Advisor</div>
+                                <div class="small text-muted d-flex align-items-center gap-2">
+                                    <span>Thinking and analyzing your question...</span>
+                                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Suggested Quick Prompts -->
+                <div class="bg-white px-3 py-2 border-top">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <span class="text-muted small fw-semibold">Quick Prompts:</span>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-0 px-2 small prompt-btn" 
+                                onclick="setPrompt('Recommend the top textbooks for Data Structures and Algorithms with chapter advice.')">
+                            DSA Textbooks
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-0 px-2 small prompt-btn" 
+                                onclick="setPrompt('Give me a 4-week reading schedule for CLRS and Sedgewick.')">
+                            4-Week Schedule
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-0 px-2 small prompt-btn" 
+                                onclick="setPrompt('Explain the difference between Clean Code and Design Patterns.')">
+                            Clean Code vs Patterns
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Input Form -->
+                <div class="card-footer bg-white p-3 border-top">
+                    <form id="chatForm" asp-controller="AiAssistant" asp-action="Ask" method="post" class="d-flex gap-2" onsubmit="handleFormSubmit();">
+                        @Html.AntiForgeryToken()
+                        <input type="text" name="prompt" id="promptInput" class="form-control rounded-pill ps-3"
+                               placeholder="Ask AI about books, courses, schedules, concepts..." required autocomplete="off" />
+                        <button type="submit" id="sendBtn" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm d-flex align-items-center gap-1">
+                            <span>Send</span> <span>🚀</span>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Right: Academic Recommendations Side Panel -->
+        <div class="col-lg-4">
+            <!-- AI Academic Capabilities Card -->
+            <div class="card shadow-sm border-0 rounded-4 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-3">💡 AI Features</h5>
+                    <ul class="list-unstyled small text-muted mb-0 d-flex flex-column gap-2">
+                        <li class="d-flex align-items-start gap-2">
+                            <span>📖</span>
+                            <span><strong>Textbook Matcher:</strong> Ask the AI which edition of a book matches your course syllabus.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <span>⚡</span>
+                            <span><strong>Concept Explainer:</strong> Paste difficult textbook theorems or algorithms for simple breakdowns.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <span>📅</span>
+                            <span><strong>Study Planner:</strong> Request a customized week-by-week reading plan for midterm exams.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Recommended Books Card -->
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-3">📚 Suggested Textbooks</h5>
+                    @if (Model?.RecommendedBooks != null && Model.RecommendedBooks.Any())
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var book in Model.RecommendedBooks.Take(3))
+                            {
+                                <div class="d-flex gap-3 align-items-center p-2 rounded-3 border bg-light">
+                                    <img src="@(string.IsNullOrEmpty(book.CoverImageUrl) ? "/images/default-book.png" : book.CoverImageUrl)"
+                                         alt="@book.Title" class="rounded object-fit-cover" style="width: 45px; height: 60px;" 
+                                         onerror="this.src='/images/default-book.png';" />
+                                    <div class="flex-grow-1 overflow-hidden">
+                                        <h6 class="mb-0 text-truncate small fw-bold">@book.Title</h6>
+                                        <p class="text-muted small mb-1 text-truncate">@book.Author</p>
+                                        <span class="badge bg-success-subtle text-success">৳@book.Price</span>
+                                    </div>
+                                    <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-outline-primary btn-sm rounded-pill">
+                                        View
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-0">Recommended textbooks will appear here based on your conversation.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Markdown Parser to Render Bold, Lists, Code & Tables -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script>
+    function setPrompt(text) {
+        var input = document.getElementById('promptInput');
+        input.value = text;
+        input.focus();
+    }
+
+    function handleFormSubmit() {
+        var btn = document.getElementById('sendBtn');
+        var thinking = document.getElementById('aiThinking');
+        var container = document.getElementById('chatContainer');
+
+        if (thinking) {
+            thinking.classList.remove('d-none');
+        }
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending...';
+        }
+
+        if (container) {
+            setTimeout(function() {
+                container.scrollTop = container.scrollHeight;
+            }, 50);
+        }
+    }
+
+    window.addEventListener('load', function() {
+        if (typeof marked !== "undefined") {
+            document.querySelectorAll('.ai-markdown-content').forEach(function(el) {
+                var raw = el.textContent || el.innerText;
+                if (raw) {
+                    el.innerHTML = marked.parse(raw);
+                }
+            });
+        }
+
+        var container = document.getElementById('chatContainer');
+        if (container) {
+            container.scrollTop = container.scrollHeight;
+        }
+    });
+</script>
+
+<style>
+    .ai-markdown-content h1, 
+    .ai-markdown-content h2, 
+    .ai-markdown-content h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-top: 0.6rem;
+        margin-bottom: 0.3rem;
+        color: #1e293b;
+    }
+    .ai-markdown-content ul, 
+    .ai-markdown-content ol {
+        padding-left: 1.25rem;
+        margin-bottom: 0.5rem;
+    }
+    .ai-markdown-content code {
+        background-color: #f1f5f9;
+        padding: 0.15rem 0.35rem;
+        border-radius: 4px;
+        color: #0f172a;
+        font-size: 0.85em;
+    }
+    .ai-markdown-content p {
+        margin-bottom: 0.4rem;
+    }
+</style>

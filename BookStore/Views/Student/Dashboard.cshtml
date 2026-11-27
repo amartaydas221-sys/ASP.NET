@@ -1,0 +1,81 @@
+﻿@model BookStore.Models.StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Student Portal - EduShelf";
+}
+
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-indigo text-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="fw-bold mb-1">Welcome back, @Model.Student.FullName!</h3>
+                <p class="mb-0 text-white-50">@Model.Student.University • @Model.Student.Department (@Model.Student.Semester)</p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-warning text-dark fs-6 px-3 py-2 rounded-pill">
+                    Role: @Model.Student.Role
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <h4 class="fw-bold text-primary">@Model.InProgressBooks.Count</h4>
+                <div class="text-muted small">Books in Progress</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <h4 class="fw-bold text-success">@Model.UpcomingDeadlines.Count</h4>
+                <div class="text-muted small">Pending Study Tasks</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <h4 class="fw-bold text-warning">@Model.RecentOrders.Count</h4>
+                <div class="text-muted small">Total Book Orders</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Study Tasks -->
+    @if (Model.UpcomingDeadlines.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <h5 class="fw-bold mb-3">Pending Study Schedule</h5>
+            <div class="list-group list-group-flush">
+                @foreach (var task in Model.UpcomingDeadlines)
+                {
+                    <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <div>
+                            <span class="badge bg-primary-subtle text-primary me-2">@task.CourseName</span>
+                            <span class="fw-semibold">@task.TaskDescription</span>
+                        </div>
+                        <span class="small text-muted">@task.DayOfWeek • @task.TimeSlot</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Recommended Books -->
+    <h5 class="fw-bold mb-3">Recommended for Your Current Semester</h5>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var book in Model.RecommendedSyllabusBooks)
+        {
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-3 d-flex flex-column">
+                    <h6 class="fw-bold">@book.Title</h6>
+                    <p class="text-muted small">Author: @book.Author</p>
+                    <div class="mt-auto pt-2 d-flex justify-content-between align-items-center border-top">
+                        <span class="fw-bold text-primary">৳@book.Price</span>
+                        <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

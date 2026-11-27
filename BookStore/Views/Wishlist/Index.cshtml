@@ -1,0 +1,77 @@
+﻿@model BookStore.Models.WishlistViewModel
+@{
+    ViewData["Title"] = "My Wishlist & Price Alerts - EduShelf";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">Saved Books & Price Drop Alerts</h2>
+
+    <!-- Price Alerts Notification Box -->
+    @if (Model.ActivePriceAlerts.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-warning-subtle text-dark">
+            <h5 class="fw-bold mb-3"><i class="bi bi-bell-fill text-warning me-2"></i>Recent Price Drops!</h5>
+            <div class="row g-3">
+                @foreach (var alert in Model.ActivePriceAlerts)
+                {
+                    <div class="col-md-6">
+                        <div class="p-3 bg-white rounded-3 shadow-sm d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">@alert.Book?.Title</div>
+                                <small class="text-danger">Dropped ৳@alert.PriceReduction (Was ৳@alert.PreviousPrice)</small>
+                            </div>
+                            <span class="fs-5 fw-bold text-success">৳@alert.CurrentPrice</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Wishlist Table -->
+    @if (!Model.WishlistItems.Any())
+    {
+        <div class="text-center py-5">
+            <h5 class="text-muted">Your wishlist is currently empty</h5>
+            <a asp-controller="Books" asp-action="Index" class="btn btn-primary mt-2">Browse Syllabus Books</a>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Price</th>
+                        <th>Saved On</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.WishlistItems)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-bold">@item.Book?.Title</div>
+                                <div class="small text-muted">@item.Book?.Author</div>
+                            </td>
+                            <td class="fw-bold text-primary">৳@item.Book?.Price</td>
+                            <td class="small text-muted">@item.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="text-end">
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                    <input type="hidden" name="bookId" value="@item.BookId" />
+                                    <button type="submit" class="btn btn-sm btn-primary">Add to Cart</button>
+                                </form>
+                                <form asp-action="Remove" method="post" class="d-inline ms-1">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

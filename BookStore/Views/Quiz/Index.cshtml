@@ -1,0 +1,69 @@
+﻿@model BookStore.Models.QuizListViewModel
+@{
+    ViewData["Title"] = "Subject Quizzes - EduShelf";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-2">Subject Knowledge Quizzes</h2>
+    <p class="text-muted mb-4">Validate your understanding of course concepts and textbook chapters.</p>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+        @if (Model?.AvailableQuizzes != null && Model.AvailableQuizzes.Any())
+        {
+            @foreach (var quiz in Model.AvailableQuizzes)
+            {
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary-subtle text-primary">@(quiz.Subject ?? "General")</span>
+                            <span class="badge bg-light text-dark border">@(quiz.Difficulty ?? "Intermediate")</span>
+                        </div>
+                        <h5 class="fw-bold">@quiz.Title</h5>
+                        <p class="text-muted small">
+                            @((quiz.QuizQuestions ?? quiz.Questions)?.Count ?? 0) Questions • @quiz.DurationMinutes Mins
+                        </p>
+                        <a asp-action="Take" asp-route-id="@quiz.Id" class="btn btn-primary mt-auto w-100 rounded-3">Start Quiz</a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info rounded-3">No quizzes are currently available. Check back soon!</div>
+            </div>
+        }
+    </div>
+
+    @if (Model?.PastResults != null && Model.PastResults.Any())
+    {
+        <h4 class="fw-bold mb-3">Past Assessment Results</h4>
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Quiz Title</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var res in Model.PastResults)
+                    {
+                        <tr>
+                            <td class="fw-bold">@(res.Quiz?.Title ?? "Quiz")</td>
+                            <td>@res.CorrectAnswers / @res.TotalQuestions</td>
+                            <td>
+                                <span class="badge @(res.ScorePercentage >= 60 ? "bg-success" : "bg-danger")">
+                                    @res.ScorePercentage%
+                                </span>
+                            </td>
+                            <td class="text-muted small">@res.CompletedAt.ToString("dd MMM yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

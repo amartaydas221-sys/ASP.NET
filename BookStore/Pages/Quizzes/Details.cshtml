@@ -1,0 +1,9 @@
+@page "{id:int}"
+@model BookStore.Pages.Quizzes.DetailsModel
+
+<h1>@Model.Quiz?.Title</h1>
+
+@foreach (var question in Model.Questions)
+{
+    <p>@question.QuestionText</p>
+}

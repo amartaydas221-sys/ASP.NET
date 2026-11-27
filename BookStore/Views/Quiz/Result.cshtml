@@ -1,0 +1,30 @@
+﻿@model BookStore.Models.QuizResultViewModel
+@{
+    ViewData["Title"] = "Quiz Result - EduShelf";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card border-0 shadow-sm rounded-4 p-5">
+                <div class="display-1 mb-3">
+                    @(Model.Passed ? "🎉" : "📚")
+                </div>
+                <h3 class="fw-bold @(Model.Passed ? "text-success" : "text-danger") mb-2">
+                    @(Model.Passed ? "Congratulations! You Passed!" : "Keep Practicing!")
+                </h3>
+                <p class="text-muted mb-4">@Model.Quiz.Title</p>
+
+                <div class="p-4 bg-light rounded-4 mb-4">
+                    <div class="display-4 fw-bold text-primary mb-2">@Model.Percentage%</div>
+                    <div class="fw-semibold">Score: @Model.CorrectAnswers / @Model.TotalQuestions Correct</div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-center">
+                    <a asp-action="Take" asp-route-id="@Model.Quiz.Id" class="btn btn-outline-primary px-4">Retake Quiz</a>
+                    <a asp-action="Index" class="btn btn-primary px-4">Back to All Quizzes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

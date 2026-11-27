@@ -1,0 +1,19 @@
+@page
+@model BookStore.Pages.Quizzes.IndexModel
+
+<h1>Quizzes</h1>
+
+@foreach (var quiz in Model.Quizzes)
+{
+    <h2>@quiz.Title</h2>
+
+    <a asp-page="./Details" asp-route-id="@quiz.Id">
+        View quiz
+    </a>
+
+    @foreach (var question in quiz.QuizQuestions)
+    {
+        <p>@question.QuestionText</p>
+    }
+}
+

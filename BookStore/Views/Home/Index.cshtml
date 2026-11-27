@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "EduShelf – Learn Beyond Books";
+}
+
+<!-- Hero Banner -->
+<div class="bg-indigo text-white py-5 mb-5" style="border-radius: 0 0 2rem 2rem;">
+    <div class="container py-4 text-center">
+        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-semibold mb-3">
+            🎓 Intelligent Academic Marketplace
+        </span>
+        <h1 class="display-4 fw-bold mb-3">Learn Beyond Books.</h1>
+        <p class="lead text-white-50 mx-auto mb-4" style="max-width: 650px;">
+            Discover syllabus-matched textbooks, buy affordable second-hand copies from seniors, track study roadmaps, and excel in exams with AI.
+        </p>
+
+        <!-- Quick Search -->
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <form asp-controller="Books" asp-action="Index" method="get" class="d-flex bg-white rounded-pill p-1 shadow">
+                    <input type="text" name="search" class="form-control border-0 rounded-pill ps-4" placeholder="Search by book title, author, or subject..." />
+                    <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold text-dark">Search</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <!-- Feature Quick Jump Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card p-4 text-center h-100 bg-white">
+                <div class="fs-1 text-primary mb-2"><i class="bi bi-book"></i></div>
+                <h5 class="fw-bold">Course Match</h5>
+                <p class="text-muted small">Match books directly to your AIUB, BUET, or DU semester syllabus.</p>
+                <a asp-controller="Courses" asp-action="Recommendations" class="btn btn-sm btn-outline-primary mt-auto rounded-pill">Explore Courses</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-4 text-center h-100 bg-white">
+                <div class="fs-1 text-success mb-2"><i class="bi bi-recycle"></i></div>
+                <h5 class="fw-bold">Resale Market</h5>
+                <p class="text-muted small">Save up to 70% by purchasing second-hand copies from senior students.</p>
+                <a asp-controller="Resale" asp-action="Index" class="btn btn-sm btn-outline-success mt-auto rounded-pill">Browse Used Books</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-4 text-center h-100 bg-white">
+                <div class="fs-1 text-warning mb-2"><i class="bi bi-calendar-check"></i></div>
+                <h5 class="fw-bold">Study Planner</h5>
+                <p class="text-muted small">Automated weekly study targets and exam countdown timers.</p>
+                <a asp-controller="StudyPlanner" asp-action="Index" class="btn btn-sm btn-outline-warning mt-auto rounded-pill text-dark">Open Planner</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-4 text-center h-100 bg-white">
+                <div class="fs-1 text-info mb-2"><i class="bi bi-compass"></i></div>
+                <h5 class="fw-bold">Skill Roadmap</h5>
+                <p class="text-muted small">Bridge the university syllabus to tech industry skills (.NET, Cloud, AI).</p>
+                <a asp-controller="Roadmap" asp-action="Index" class="btn btn-sm btn-outline-info mt-auto rounded-pill">View Roadmaps</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Books Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0">Trending Textbooks</h3>
+            <p class="text-muted mb-0">Top-rated recommended books for undergraduate engineering & science.</p>
+        </div>
+        <a asp-controller="Books" asp-action="Index" class="btn btn-primary rounded-pill px-4">View All Catalog</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+        <div class="col">
+            <div class="card h-100 p-3">
+                <span class="badge bg-primary-subtle text-primary align-self-start mb-2">Algorithms</span>
+                <h5 class="fw-bold">Introduction to Algorithms (CLRS)</h5>
+                <p class="text-muted small">By Thomas H. Cormen (4th Edition)</p>
+                <div class="mt-auto d-flex justify-content-between align-items-center border-top pt-3">
+                    <span class="fs-5 fw-bold text-primary">৳850</span>
+                    <a asp-controller="Books" asp-action="Index" class="btn btn-sm btn-primary rounded-pill px-3">View Details</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 p-3">
+                <span class="badge bg-primary-subtle text-primary align-self-start mb-2">Web Development</span>
+                <h5 class="fw-bold">C# 12 and .NET 8 – Modern Cross-Platform</h5>
+                <p class="text-muted small">By Mark J. Price (8th Edition)</p>
+                <div class="mt-auto d-flex justify-content-between align-items-center border-top pt-3">
+                    <span class="fs-5 fw-bold text-primary">৳620</span>
+                    <a asp-controller="Books" asp-action="Index" class="btn btn-sm btn-primary rounded-pill px-3">View Details</a>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 p-3">
+                <span class="badge bg-primary-subtle text-primary align-self-start mb-2">Database</span>
+                <h5 class="fw-bold">Database System Concepts</h5>
+                <p class="text-muted small">By Silberschatz & Korth (7th Edition)</p>
+                <div class="mt-auto d-flex justify-content-between align-items-center border-top pt-3">
+                    <span class="fs-5 fw-bold text-primary">৳740</span>
+                    <a asp-controller="Books" asp-action="Index" class="btn btn-sm btn-primary rounded-pill px-3">View Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

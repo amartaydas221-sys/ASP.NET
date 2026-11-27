@@ -1,0 +1,135 @@
+﻿@model BookStore.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout - EduShelf";
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Student Checkout</h2>
+        <p class="text-muted">Enter your campus delivery details and complete your textbook order.</p>
+    </div>
+
+    <form asp-controller="Cart" asp-action="PlaceOrder" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <!-- Left Column: Delivery & Payment Details -->
+            <div class="col-lg-8">
+                <!-- 1. Delivery Details Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                        <span class="badge bg-primary rounded-circle">1</span>
+                        <span>Campus Delivery Information</span>
+                    </h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-muted">Full Name</label>
+                            <input asp-for="FullName" class="form-control rounded-3 py-2" placeholder="e.g. Tanvir Ahmed" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-muted">Contact Phone / WhatsApp</label>
+                            <input asp-for="Phone" class="form-control rounded-3 py-2" placeholder="017XXXXXXXX" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small text-muted">Campus Address / Dorm / Department</label>
+                            <input asp-for="DeliveryAddress" class="form-control rounded-3 py-2" placeholder="e.g. AIUB Campus Gate 1 / Kuratoli Road, Dhaka" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small text-muted">City / Campus Area</label>
+                            <input asp-for="City" class="form-control rounded-3 py-2" placeholder="Dhaka" required />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Payment Method Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                        <span class="badge bg-primary rounded-circle">2</span>
+                        <span>Payment Method</span>
+                    </h5>
+
+                    <div class="d-flex flex-column gap-3 mb-3">
+                        <div class="form-check p-3 border rounded-3 d-flex align-items-center gap-3">
+                            <input class="form-check-input ms-0" type="radio" name="PaymentMethod" id="payBkash" value="bKash" checked onchange="toggleTrx(true)">
+                            <label class="form-check-label w-100 fw-semibold text-dark" for="payBkash">
+                                📱 bKash / Nagad Mobile Banking
+                                <small class="d-block text-muted fw-normal">Send money to 01700-000000 and enter your Transaction ID below.</small>
+                            </label>
+                        </div>
+
+                        <div class="form-check p-3 border rounded-3 d-flex align-items-center gap-3">
+                            <input class="form-check-input ms-0" type="radio" name="PaymentMethod" id="payCod" value="CashOnDelivery" onchange="toggleTrx(false)">
+                            <label class="form-check-label w-100 fw-semibold text-dark" for="payCod">
+                                💵 Cash on Campus Delivery
+                                <small class="d-block text-muted fw-normal">Pay cash when you collect your textbook at your department or gate.</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Transaction ID input for bKash/Nagad -->
+                    <div id="trxContainer" class="mt-2">
+                        <label class="form-label fw-semibold small text-muted">bKash / Nagad Transaction ID</label>
+                        <input asp-for="TransactionId" class="form-control rounded-3 py-2" placeholder="e.g. TRX98273618" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Order Summary -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 80px;">
+                    <h5 class="fw-bold mb-3">Order Items</h5>
+
+                    @if (Model.Cart?.Items != null && Model.Cart.Items.Any())
+                    {
+                        <div class="mb-3" style="max-height: 250px; overflow-y: auto;">
+                            @foreach (var item in Model.Cart.Items)
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="me-2 text-truncate" style="max-width: 180px;">
+                                        <div class="fw-semibold small text-truncate">@item.Title</div>
+                                        <small class="text-muted">Qty: @item.Quantity × ৳@item.Price.ToString("F0")</small>
+                                    </div>
+                                    <span class="fw-bold small text-primary">৳@((item.Price * item.Quantity).ToString("F2"))</span>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between mb-2 text-muted">
+                        <span>Items Subtotal</span>
+                        <span>৳@Model.Cart?.GrandTotal.ToString("F2")</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 text-muted">
+                        <span>Campus Delivery</span>
+                        <span class="text-success fw-semibold">FREE</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold fs-5">Total to Pay</span>
+                        <span class="fw-bold fs-4 text-primary">৳@Model.Cart?.GrandTotal.ToString("F2")</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 rounded-3 py-3 fw-bold fs-6 shadow-sm">
+                        Confirm & Place Order →
+                    </button>
+
+                    <div class="text-center mt-3 text-muted small">
+                        🔒 100% Verified syllabus textbooks
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    function toggleTrx(show) {
+        var el = document.getElementById('trxContainer');
+        if (el) el.style.display = show ? 'block' : 'none';
+    }
+</script>

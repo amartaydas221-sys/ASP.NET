@@ -1,0 +1,40 @@
+﻿@model BookStore.Models.SkillRoadmapViewModel
+@{
+    ViewData["Title"] = "Skill Bridge Roadmap - EduShelf";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold">Skill Bridge Roadmap</h2>
+        <p class="text-muted">Bridging the gap between university syllabus and real-world tech careers.</p>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var stage in Model.Stages)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                    <span class="badge bg-primary-subtle text-primary align-self-start mb-2">Stage @stage.StageNumber</span>
+                    <h5 class="fw-bold">@stage.Title</h5>
+                    <p class="text-muted small">@stage.Description</p>
+
+                    <h6 class="fw-bold mt-3">Essential Skills:</h6>
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        @foreach (var s in stage.KeySkills)
+                        {
+                            <span class="badge bg-light text-dark border">@s</span>
+                        }
+                    </div>
+
+                    <h6 class="fw-bold mt-auto pt-2">Recommended Books:</h6>
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var b in stage.EssentialBooks)
+                        {
+                            <li class="mb-1 text-primary fw-semibold"><i class="bi bi-book me-1"></i>@b.Title</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</div>
