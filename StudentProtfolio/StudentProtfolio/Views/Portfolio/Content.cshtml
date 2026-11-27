@@ -1,0 +1,93 @@
+﻿@model List<StudentProtfolio.Models.Project>
+@{
+    ViewData["Title"] = "Content & Projects";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Project & Content Management</h2>
+        <p class="text-muted small">Showcase your academic, open-source, and personal projects</p>
+    </div>
+</div>
+
+<!-- Add Project Form Card -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+    <h5 class="fw-bold mb-3"><i class="bi bi-plus-square text-primary me-2"></i>Add New Project</h5>
+
+    <form asp-action="AddContent" asp-route-id="@ViewBag.StudentId" method="post" class="row g-3">
+        <div asp-validation-summary="All" class="text-danger small"></div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold small">Project Title</label>
+            <input name="Title" class="form-control" placeholder="e.g. Hospital Management System" required />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-semibold small">Technologies Used</label>
+            <input name="TechStack" class="form-control" placeholder="e.g. C#, ASP.NET Core, Bootstrap 5, SQL" required />
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-semibold small">Project Description</label>
+            <textarea name="Description" class="form-control" rows="3" placeholder="Outline features, system architecture, database schema, and your role..." required></textarea>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label fw-semibold small">Live Demo or GitHub URL (Optional)</label>
+            <input name="ProjectUrl" type="text" class="form-control" placeholder="https://github.com/yourhandle/project" />
+        </div>
+
+        <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i> Add Project
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Existing Projects List -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <h5 class="fw-bold mb-3">Existing Projects (@Model.Count)</h5>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-folder2-open fs-1 d-block mb-2"></i>
+            No projects added yet. Use the form above to add your first project!
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var p in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card h-100 border rounded-3 p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="fw-bold text-primary mb-1">@p.Title</h6>
+                            <a asp-action="DeleteContent" asp-route-id="@p.ProjectId" asp-route-studentId="@ViewBag.StudentId"
+                               class="btn btn-outline-danger btn-sm py-0 px-2"
+                               onclick="return confirm('Are you sure you want to delete this project?');">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                        <p class="small text-muted mb-2">@p.Description</p>
+                        <span class="badge bg-light text-dark border align-self-start mb-2">@p.TechStack</span>
+                        @if (!string.IsNullOrEmpty(p.ProjectUrl))
+                        {
+                            <div>
+                                <a href="@p.ProjectUrl" target="_blank" class="small text-decoration-none fw-semibold">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> View Project Link
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

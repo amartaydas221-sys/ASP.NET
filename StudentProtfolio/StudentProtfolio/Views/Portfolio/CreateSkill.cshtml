@@ -1,0 +1,58 @@
+﻿@model StudentProtfolio.Models.Skill
+@{
+    ViewData["Title"] = "Create Skill";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h4 class="fw-bold mb-3"><i class="bi bi-award text-primary me-2"></i>Create New Skill</h4>
+
+            <form asp-action="CreateSkill" asp-route-id="@Model.StudentId" method="post">
+                <input type="hidden" asp-for="StudentId" />
+
+                <div class="mb-3">
+                    <label asp-for="SkillName" class="form-label fw-semibold small"></label>
+                    <input asp-for="SkillName" class="form-control" placeholder="e.g. ASP.NET Core MVC" />
+                    <span asp-validation-for="SkillName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Category" class="form-label fw-semibold small">Category</label>
+                    <select asp-for="Category" class="form-select">
+                        <option value="Backend">Backend</option>
+                        <option value="Frontend">Frontend</option>
+                        <option value="Database">Database</option>
+                        <option value="Cloud / DevOps">Cloud / DevOps</option>
+                        <option value="Soft Skill">Soft Skill</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ProficiencyLevel" class="form-label fw-semibold small"></label>
+                    <select asp-for="ProficiencyLevel" class="form-select">
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate" selected>Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                        <option value="Expert">Expert</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Percentage" class="form-label fw-semibold small">Proficiency Score (%)</label>
+                    <input asp-for="Percentage" type="number" min="10" max="100" class="form-control" />
+                    <span asp-validation-for="Percentage" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Skill" asp-route-id="@Model.StudentId" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">Save Skill</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

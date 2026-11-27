@@ -1,0 +1,35 @@
+﻿@model List<StudentProtfolio.Models.Skill>
+@{
+    ViewData["Title"] = "Skills";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Skills</h2>
+        <p class="text-muted small">Technical competencies and proficiency levels</p>
+    </div>
+    <a asp-action="CreateSkill" asp-route-id="@ViewBag.StudentId" class="btn btn-primary btn-sm fw-semibold">
+        <i class="bi bi-plus-circle me-1"></i> Add New Skill
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <div class="row g-3">
+        @foreach (var s in Model)
+        {
+            <div class="col-md-4">
+                <div class="border rounded-3 p-3 position-relative bg-light">
+                    <a asp-action="DeleteSkill" asp-route-id="@s.SkillId" asp-route-studentId="@ViewBag.StudentId" class="btn-close position-absolute top-0 end-0 m-2"></a>
+                    <h6 class="fw-bold mb-1">@s.SkillName</h6>
+                    <div class="d-flex justify-content-between small text-muted mb-2">
+                        <span>@s.Category</span>
+                        <span class="badge bg-primary">@s.ProficiencyLevel</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: @s.Percentage%"></div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

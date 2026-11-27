@@ -1,0 +1,56 @@
+﻿@model List<StudentProtfolio.Models.Message>
+@{
+    ViewData["Title"] = "Messages";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Messages & Inquiries</h2>
+        <p class="text-muted small">Review incoming messages from recruiters and visitors</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    @if (!Model.Any())
+    {
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            No messages yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sender</th>
+                        <th>Subject</th>
+                        <th>Message</th>
+                        <th>Date</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-bold">@m.SenderName</div>
+                                <div class="small text-muted">@m.SenderEmail</div>
+                            </td>
+                            <td class="fw-semibold">@m.Subject</td>
+                            <td class="small text-secondary" style="max-width: 300px;">@m.Body</td>
+                            <td class="small text-muted">@m.SentAt.ToShortDateString()</td>
+                            <td class="text-end">
+                                <a asp-action="DeleteMessage" asp-route-id="@m.MessageId" asp-route-studentId="@ViewBag.StudentId" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

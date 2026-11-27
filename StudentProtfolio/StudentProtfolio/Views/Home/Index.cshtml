@@ -1,0 +1,123 @@
+﻿@model StudentProtfolio.Models.Student
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@Model.FullName - Portfolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-primary shadow-sm sticky-top">
+        <div class="container">
+            <span class="navbar-brand fw-bold">@Model.FullName</span>
+            <div>
+                <a asp-controller="Portfolio" asp-action="Dashboard" asp-route-id="@Model.StudentId" class="btn btn-outline-light btn-sm me-2">
+                    <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                </a>
+                <a asp-controller="Portfolio" asp-action="Download" asp-route-id="@Model.StudentId" target="_blank" class="btn btn-light btn-sm fw-semibold">
+                    <i class="bi bi-printer me-1"></i> Download PDF
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white sticky-top" style="top: 80px;">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex justify-content-center align-items-center mx-auto mb-3" style="width: 80px; height: 80px; font-size: 32px;">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">@Model.FullName</h3>
+                    <p class="text-primary fw-semibold small mb-3">@Model.Title</p>
+                    <p class="small text-muted mb-4">@Model.AboutMe</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        @if (!string.IsNullOrEmpty(Model.GithubUrl))
+                        {
+                            <a href="@Model.GithubUrl" target="_blank" class="btn btn-outline-dark btn-sm"><i class="bi bi-github"></i> GitHub</a>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.LinkedinUrl))
+                        {
+                            <a href="@Model.LinkedinUrl" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-linkedin"></i> LinkedIn</a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <!-- Skills -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-lightning-charge text-primary me-2"></i>Skills</h4>
+                    <div class="row g-3">
+                        @foreach (var s in Model.Skills)
+                        {
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                    <span>@s.SkillName</span>
+                                    <span>@s.Percentage%</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" style="width: @s.Percentage%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Projects -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-code-slash text-primary me-2"></i>Projects</h4>
+                    <div class="row g-3">
+                        @foreach (var p in Model.Projects)
+                        {
+                            <div class="col-md-12">
+                                <div class="border rounded-3 p-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="fw-bold text-dark mb-1">@p.Title</h5>
+                                        <span class="badge bg-secondary">@p.TechStack</span>
+                                    </div>
+                                    <p class="small text-muted mt-2 mb-2">@p.Description</p>
+                                    @if (!string.IsNullOrEmpty(p.ProjectUrl))
+                                    {
+                                        <a href="@p.ProjectUrl" target="_blank" class="small fw-semibold text-decoration-none">
+                                            <i class="bi bi-box-arrow-up-right me-1"></i> Project Link
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Send Message Form -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h4 class="fw-bold mb-3"><i class="bi bi-envelope text-primary me-2"></i>Leave a Message</h4>
+                    <form asp-action="SendMessage" method="post" class="row g-3">
+                        <input type="hidden" name="StudentId" value="@Model.StudentId" />
+                        <div class="col-md-6">
+                            <input name="SenderName" class="form-control" placeholder="Your Name" required />
+                        </div>
+                        <div class="col-md-6">
+                            <input name="SenderEmail" type="email" class="form-control" placeholder="Your Email" required />
+                        </div>
+                        <div class="col-12">
+                            <input name="Subject" class="form-control" placeholder="Subject" required />
+                        </div>
+                        <div class="col-12">
+                            <textarea name="Body" class="form-control" rows="3" placeholder="Write your message here..." required></textarea>
+                        </div>
+                        <div class="col-12 text-end">
+                            <button type="submit" class="btn btn-primary px-4 fw-semibold">Send Message</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

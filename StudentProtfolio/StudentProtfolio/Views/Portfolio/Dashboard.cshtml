@@ -1,0 +1,88 @@
+﻿@model StudentProtfolio.Models.Student
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Dashboard Overview</h2>
+        <p class="text-muted small">Welcome, @Model.FullName!</p>
+    </div>
+    <a asp-action="Download" asp-route-id="@Model.StudentId" target="_blank" class="btn btn-primary fw-semibold shadow-sm">
+        <i class="bi bi-download me-1"></i> Export PDF
+    </a>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 fs-3 me-3">
+                    <i class="bi bi-collection"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">@Model.Projects.Count</h3>
+                    <span class="text-muted small">Projects</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center">
+                <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 fs-3 me-3">
+                    <i class="bi bi-lightning-charge"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">@Model.Skills.Count</h3>
+                    <span class="text-muted small">Skills</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center">
+                <div class="bg-info bg-opacity-10 text-info rounded-3 p-3 fs-3 me-3">
+                    <i class="bi bi-chat-left-dots"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">@Model.Messages.Count</h3>
+                    <span class="text-muted small">Messages</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details & Summary -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h5 class="fw-bold mb-3">About Me</h5>
+            <p class="text-secondary">@(string.IsNullOrEmpty(Model.AboutMe) ? "No description provided yet." : Model.AboutMe)</p>
+            <div class="d-flex gap-3 text-muted small pt-2 border-top">
+                <span><i class="bi bi-envelope me-1"></i> @Model.Email</span>
+                <span><i class="bi bi-telephone me-1"></i> @Model.Phone</span>
+                <span><i class="bi bi-geo-alt me-1"></i> @Model.Address</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h5 class="fw-bold mb-3">Quick Actions</h5>
+            <div class="d-grid gap-2">
+                <a asp-action="CreateSkill" asp-route-id="@Model.StudentId" class="btn btn-outline-primary btn-sm text-start">
+                    <i class="bi bi-plus-circle me-2"></i> Add New Skill
+                </a>
+                <a asp-action="Content" asp-route-id="@Model.StudentId" class="btn btn-outline-secondary btn-sm text-start">
+                    <i class="bi bi-folder-plus me-2"></i> Add New Project
+                </a>
+                <a asp-action="Settings" asp-route-id="@Model.StudentId" class="btn btn-outline-dark btn-sm text-start">
+                    <i class="bi bi-person-gear me-2"></i> Edit User Settings
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
