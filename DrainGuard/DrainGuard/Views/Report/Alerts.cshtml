@@ -1,0 +1,56 @@
+@model List<Notification>
+@{
+    ViewData["Title"] = "User Alerts & Notifications";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"><i class="bi bi-bell-fill text-warning me-2"></i>User Alerts &amp; Status Notifications</h1>
+    <span class="badge bg-primary">@Model.Count(n => !n.IsRead) Unread</span>
+</div>
+
+<div class="dg-card p-3">
+    @if (!Model.Any())
+    {
+        <p class="text-muted text-center py-4 mb-0">No alerts yet.</p>
+    }
+    else
+    {
+        <div class="list-group list-group-flush">
+            @foreach (var n in Model)
+            {
+                string levelBadge = n.AlertLevel switch
+                {
+                    AlertLevel.Critical => "bg-danger",
+                    AlertLevel.Warning => "bg-warning text-dark",
+                    _ => "bg-info text-dark"
+                };
+                <div class="list-group-item px-0 @(n.IsRead ? "opacity-75" : "")">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                            <span class="badge @levelBadge me-1">@n.AlertLevel</span>
+                            <span class="badge bg-light text-dark border me-1">@n.AlertType</span>
+                            <strong>@n.Title</strong>
+                            <div class="mt-1 small">@n.Message</div>
+                            <div class="text-muted mt-1" style="font-size:0.75rem;">@n.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            @if (n.ReportId.HasValue)
+                            {
+                                <a asp-controller="Report" asp-action="Details" asp-route-id="@n.ReportId" class="btn btn-sm btn-outline-primary">View Report</a>
+                            }
+                            @if (!n.IsRead)
+                            {
+                                <form asp-action="MarkNotificationRead" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="notificationId" value="@n.NotificationId" />
+                                    <input type="hidden" name="returnAction" value="Alerts" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

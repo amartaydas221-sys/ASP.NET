@@ -1,0 +1,99 @@
+@model List<CleaningTeam>
+@{
+    ViewData["Title"] = "Crew Management";
+    var supervisors = ViewBag.Supervisors as IList<ApplicationUser> ?? new List<ApplicationUser>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Crew Management &amp; Dispatch Readiness</h1>
+    <a asp-action="Dashboard" class="btn btn-outline-secondary btn-sm">Back to Admin Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="dg-card p-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Crew &amp; Vehicle</th>
+                            <th>Zone &amp; Contact</th>
+                            <th>Supervisor</th>
+                            <th>Shift Cap / Tasks</th>
+                            <th>Availability</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var team in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @team.TeamName
+                                    <div class="small text-muted fw-normal">Vehicle: @(team.VehicleCode ?? "Unassigned")</div>
+                                </td>
+                                <td class="small">@team.AssignedZone<div class="text-muted">@team.ContactNumber</div></td>
+                                <td class="small">@(team.Supervisor?.FullName ?? "Unassigned")</td>
+                                <td class="small">@team.CapacityPerShift / shift &bull; @team.Tasks.Count tasks</td>
+                                <td>
+                                    <form asp-action="UpdateTeamStatus" method="post" class="d-flex gap-1">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="teamId" value="@team.TeamId" />
+                                        <select name="availabilityStatus" class="form-select form-select-sm">
+                                            @foreach (var st in Enum.GetValues<CrewAvailabilityStatus>())
+                                            {
+                                                <option value="@((int)st)" selected="@(team.AvailabilityStatus == st)">@st</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dg-card p-3">
+            <h2 class="h5 mb-3">Add Cleaning Crew</h2>
+            <form asp-action="CreateTeam" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Crew / Team Name</label>
+                    <input type="text" name="TeamName" class="form-control form-control-sm" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Assigned Zone</label>
+                    <input type="text" name="AssignedZone" class="form-control form-control-sm" placeholder="e.g., Mirpur Zone 2" required />
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Contact Number</label>
+                    <input type="text" name="ContactNumber" class="form-control form-control-sm" placeholder="+88017..." required />
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-7">
+                        <label class="form-label small fw-semibold">Vehicle Code</label>
+                        <input type="text" name="vehicleCode" class="form-control form-control-sm" placeholder="DNCC-JET-05" />
+                    </div>
+                    <div class="col-5">
+                        <label class="form-label small fw-semibold">Shift Cap</label>
+                        <input type="number" name="capacityPerShift" value="4" min="1" max="25" class="form-control form-control-sm" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Supervisor</label>
+                    <select name="SupervisorId" class="form-select form-select-sm">
+                        <option value="">-- Optional --</option>
+                        @foreach (var sup in supervisors)
+                        {
+                            <option value="@sup.Id">@sup.FullName</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-100">Create Crew</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#e0f2fe"/>
+  <rect y="210" width="640" height="150" fill="#475569"/>
+  <rect y="245" width="640" height="115" fill="#0284c7" opacity="0.55"/>
+  <circle cx="180" cy="275" r="18" fill="#f59e0b"/>
+  <circle cx="240" cy="285" r="14" fill="#ef4444"/>
+  <circle cx="310" cy="272" r="16" fill="#22c55e"/>
+  <text x="320" y="45" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="20" font-weight="bold" fill="#0f172a">Plastic Debris Near Storm Drain</text>
+  <text x="320" y="335" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" fill="#ffffff">DrainGuard BD Field Capture</text>
+</svg>

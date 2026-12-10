@@ -1,0 +1,77 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="row g-4 justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="dg-card p-4">
+            <h1 class="h4 mb-3"><i class="bi bi-shield-lock me-2 text-primary"></i>Sign In to DrainGuard BD</h1>
+            <form asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label">Keep me signed in</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Sign In</button>
+            </form>
+
+            <div class="text-center mt-3 small">
+                New citizen? <a asp-action="Register">Create a Citizen Account</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-5">
+        <div class="dg-card p-4 h-100">
+            <h2 class="h5 mb-3">Quick Role Sign-In</h2>
+
+            <div class="d-grid gap-2">
+                <form asp-action="DemoLogin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="email" value="citizen@drainguard.bd" />
+                    <button type="submit" class="btn btn-outline-primary w-100 text-start">
+                        <strong>Citizen</strong> - <code>citizen@drainguard.bd</code>
+                    </button>
+                </form>
+                <form asp-action="DemoLogin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="email" value="admin@drainguard.bd" />
+                    <button type="submit" class="btn btn-outline-danger w-100 text-start">
+                        <strong>City Corp Admin</strong> - <code>admin@drainguard.bd</code>
+                    </button>
+                </form>
+                <form asp-action="DemoLogin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="email" value="cleaner@drainguard.bd" />
+                    <button type="submit" class="btn btn-outline-success w-100 text-start">
+                        <strong>Field Cleaner</strong> - <code>cleaner@drainguard.bd</code>
+                    </button>
+                </form>
+                <form asp-action="DemoLogin" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="email" value="supervisor@drainguard.bd" />
+                    <button type="submit" class="btn btn-outline-dark w-100 text-start">
+                        <strong>Supervisor</strong> - <code>supervisor@drainguard.bd</code>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+App_Data/
+DrainGuard/App_Data/
+DrainGuard/appsettings.Development.json
+DrainGuard/wwwroot/uploads/

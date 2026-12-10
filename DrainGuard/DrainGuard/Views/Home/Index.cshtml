@@ -1,0 +1,140 @@
+@model HomeLandingViewModel
+@inject IHttpContextAccessor HttpCtx
+@{
+    var ctx = HttpCtx.HttpContext;
+    ViewData["Title"] = "Dhaka Smart Drain & Waterlogging Management";
+}
+
+<section class="dg-hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge bg-info text-dark mb-2">Dhaka &bull; Mirpur &bull; Mohammadpur &bull; Dhanmondi &bull; Uttara</span>
+            <h1 class="display-6 fw-bold mb-3">
+                @LanguageHelper.T(ctx,
+                    "DrainGuard BD",
+                    "ড্রেনগার্ড বিডি")
+            </h1>
+            <p class="lead opacity-90 mb-4">
+                @LanguageHelper.T(ctx,
+                    "Smart drain monitoring, waterlogging reporting, and cleanup dispatch across Dhaka.",
+                    "ঢাকাজুড়ে স্মার্ট ড্রেন পর্যবেক্ষণ, জলাবদ্ধতা রিপোর্ট এবং পরিচ্ছন্নতা কার্যক্রম সমন্বয়।")
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Report" asp-action="Create" class="btn btn-warning fw-semibold px-4">
+                        <i class="bi bi-camera-fill me-1"></i>@LanguageHelper.T(ctx, "Report Waterlogging", "রিপোর্ট দিন")
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-warning fw-semibold px-4">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>@LanguageHelper.T(ctx, "Sign In", "লগইন")
+                    </a>
+                }
+                <a asp-controller="Map" asp-action="Index" class="btn btn-outline-light px-4">
+                    <i class="bi bi-map me-1"></i>@LanguageHelper.T(ctx, "Risk Map", "ঝুঁকি মানচিত্র")
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white text-dark rounded-3 p-3 shadow-sm">
+                <div class="small text-muted fw-semibold text-uppercase mb-2">Priority Weights</div>
+                <ul class="list-unstyled small mb-0">
+                    <li class="d-flex justify-content-between py-1 border-bottom"><span>Water Depth</span><strong>30%</strong></li>
+                    <li class="d-flex justify-content-between py-1 border-bottom"><span>Road Accessibility</span><strong>25%</strong></li>
+                    <li class="d-flex justify-content-between py-1 border-bottom"><span>Verified Reports</span><strong>15%</strong></li>
+                    <li class="d-flex justify-content-between py-1 border-bottom"><span>Duration</span><strong>15%</strong></li>
+                    <li class="d-flex justify-content-between pt-1"><span>Location Importance</span><strong>15%</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Total Logged Reports</div>
+            <div class="dg-kpi-value text-primary">@Model.TotalReports</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Active Critical / High</div>
+            <div class="dg-kpi-value text-danger">@Model.ActiveCriticalReports</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Verified Completed Tasks</div>
+            <div class="dg-kpi-value text-success">@Model.CompletedTasks</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Supported Pilot Areas</div>
+            <div class="dg-kpi-value text-info">@Model.ActivePilotAreas</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="dg-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Recent Dhaka Waterlogging Reports</h2>
+                <a asp-controller="Map" asp-action="Index" class="btn btn-sm btn-outline-primary">View All on Map</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Report</th>
+                            <th>Area</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.RecentReports)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">#@r.ReportId</div>
+                                    <div class="small text-muted">@(r.Address ?? "Dhaka Location")</div>
+                                </td>
+                                <td>@r.AreaName<div class="small text-muted">@r.WardNumber</div></td>
+                                <td>
+                                    <span class="badge badge-sev-@r.Severity">@r.PriorityScore / 100 (@r.PriorityCategory)</span>
+                                </td>
+                                <td><span class="badge bg-secondary">@r.Status</span></td>
+                                <td class="text-end">
+                                    <a asp-controller="Report" asp-action="Details" asp-route-id="@r.ReportId" class="btn btn-sm btn-outline-secondary">Details</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="dg-card p-3 h-100">
+            <h2 class="h5 mb-3">Coverage Areas</h2>
+            <div class="list-group list-group-flush">
+                @foreach (var area in Model.PilotAreas)
+                {
+                    <a asp-controller="Map" asp-action="Index" asp-route-areaId="@area.AreaId" class="list-group-item list-group-item-action px-0">
+                        <div class="d-flex justify-content-between">
+                            <strong>@area.AreaName</strong>
+                            <span class="badge bg-light text-dark border">@area.WardNumber</span>
+                        </div>
+                        <div class="small text-muted">@area.CityCorporation &bull; @area.ZoneName</div>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

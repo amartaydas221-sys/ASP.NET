@@ -1,0 +1,250 @@
+@model IntelligenceDashboardViewModel
+@{
+    ViewData["Title"] = "Weather, AI Risk Prediction & Drain Health";
+    var w = Model.LatestWeather;
+    bool canManage = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Supervisor);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1"><i class="bi bi-cloud-lightning-rain-fill text-primary me-2"></i>Rainfall Monitoring, AI Risk &amp; Drain Health</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Map" asp-action="Index" class="btn btn-outline-primary btn-sm"><i class="bi bi-map me-1"></i>Open Risk Map</a>
+        @if (canManage)
+        {
+            <a asp-action="PolicyReport" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-bar-graph me-1"></i>Policy Report</a>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="dg-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h5 mb-0">Dhaka Rainfall &amp; Weather</h2>
+                @if (w?.IsHeavyRainAlert == true)
+                {
+                    <span class="badge bg-danger">Heavy Rain Alert</span>
+                }
+                else
+                {
+                    <span class="badge bg-success">Normal</span>
+                }
+            </div>
+            @if (w != null)
+            {
+                <div class="display-6 fw-bold text-primary mb-1">@w.RainfallMmPerHour.ToString("F1") <span class="fs-5 fw-normal text-muted">mm/hr</span></div>
+                <div class="small text-muted mb-3">@w.WeatherCondition &bull; 3h Forecast: <strong>@w.ForecastNext3HoursMm.ToString("F1") mm</strong></div>
+                <div class="row g-2 small bg-light rounded p-2 mb-3">
+                    <div class="col-4"><strong>Temp:</strong> @w.TemperatureCelsius&deg;C</div>
+                    <div class="col-4"><strong>Humidity:</strong> @w.HumidityPercent%</div>
+                    <div class="col-4"><strong>Wind:</strong> @w.WindSpeedKmh km/h</div>
+                </div>
+                <div class="small text-muted mb-3">
+                    Source: <strong>@w.Source</strong> &bull; @w.ObservedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")
+                </div>
+            }
+
+            @if (canManage)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    <form asp-action="SyncLiveWeather" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-primary">
+                            <i class="bi bi-arrow-repeat me-1"></i>Sync Live Dhaka Weather
+                        </button>
+                    </form>
+                    <form asp-action="RecalculateRisk" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-dark">
+                            <i class="bi bi-cpu me-1"></i>Recalculate Risk
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="dg-card p-4 h-100">
+            <h2 class="h5 mb-3">AI Waterlogging Risk Prediction (By Pilot Area)</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Area</th>
+                            <th>Risk Score</th>
+                            <th>Factors (Rain / Drain / Hist / Active)</th>
+                            <th>Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.AreaPredictions)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@p.Area?.AreaName <div class="small text-muted fw-normal">@p.Area?.WardNumber</div></td>
+                                <td><strong>@p.RiskScore</strong> / 100</td>
+                                <td class="small text-muted">@p.RainfallContribution / @p.DrainHealthContribution / @p.HistoricalDensityContribution / @p.ActiveIncidentsContribution</td>
+                                <td><span class="badge badge-sev-@p.RiskLevel">@p.RiskLevel</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (canManage)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="dg-card p-3 h-100">
+                <h2 class="h6 fw-bold mb-2">Simulate / Record Rainfall Gauge &amp; Dynamic Risk Trigger</h2>
+                <form asp-action="SimulateRainfall" method="post" class="row g-2 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-4">
+                        <label class="form-label small">Area (Optional)</label>
+                        <select name="areaId" class="form-select form-select-sm">
+                            <option value="">All Dhaka</option>
+                            @foreach (var a in Model.Areas)
+                            {
+                                <option value="@a.AreaId">@a.AreaName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Rain (mm/hr)</label>
+                        <input type="number" step="0.5" name="rainfallMmPerHour" value="35" min="0" max="200" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">3h Fcst (mm)</label>
+                        <input type="number" step="0.5" name="forecastNext3HoursMm" value="60" min="0" max="300" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="col-md-2">
+                        <input type="hidden" name="condition" value="Heavy Monsoon Cloudburst" />
+                        <button type="submit" class="btn btn-sm btn-warning w-100 fw-semibold">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="dg-card p-3 h-100">
+                <h2 class="h6 fw-bold mb-2">Broadcast User Alert</h2>
+                <form asp-action="BroadcastAlert" method="post" class="row g-2 align-items-end">
+                    @Html.AntiForgeryToken()
+                    <div class="col-md-3">
+                        <label class="form-label small">Target Area</label>
+                        <select name="areaId" class="form-select form-select-sm">
+                            <option value="">All Users</option>
+                            @foreach (var a in Model.Areas)
+                            {
+                                <option value="@a.AreaId">@a.AreaName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Severity</label>
+                        <select name="level" class="form-select form-select-sm">
+                            <option value="@((int)AlertLevel.Critical)">Critical</option>
+                            <option value="@((int)AlertLevel.Warning)" selected>Warning</option>
+                            <option value="@((int)AlertLevel.Info)">Info</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Title</label>
+                        <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g., Mirpur-10 Waterlogging Advisory" required />
+                    </div>
+                    <div class="col-md-9">
+                        <input type="text" name="message" class="form-control form-control-sm" placeholder="Alert message for citizens and crews..." required />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-sm btn-danger w-100">Send Alert</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="dg-card p-3 h-100">
+            <h2 class="h5 mb-3">Drain Health Scores &amp; AI Cleanup Priority</h2>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Drain Code &amp; Name</th>
+                            <th>Area</th>
+                            <th>Condition</th>
+                            <th>Health Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.Drains)
+                        {
+                            string barClass = d.HealthScore >= 75 ? "bg-success" : d.HealthScore >= 45 ? "bg-warning" : "bg-danger";
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@d.ReferenceCode</div>
+                                    <div class="small text-muted">@d.DrainName</div>
+                                </td>
+                                <td class="small">@d.Area?.AreaName</td>
+                                <td class="small"><span class="badge bg-secondary">@d.Condition</span></td>
+                                <td style="min-width:130px;">
+                                    <div class="d-flex justify-content-between small"><span>@d.HealthScore/100</span></div>
+                                    <div class="progress" style="height:7px;">
+                                        <div class="progress-bar @barClass" style="width:@d.HealthScore%"></div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="dg-card p-3 mb-3">
+            <h2 class="h5 mb-2">Dynamic Risk Update Log</h2>
+            <div class="list-group list-group-flush small">
+                @foreach (var log in Model.RecentRiskUpdates.Take(6))
+                {
+                    double diff = Math.Round(log.NewRiskScore - log.PreviousRiskScore, 1);
+                    <div class="list-group-item px-0 d-flex justify-content-between">
+                        <div>
+                            <strong>@log.Area?.AreaName</strong> - @log.TriggerEvent
+                            <div class="text-muted">@log.UpdatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</div>
+                        </div>
+                        <div class="text-end">
+                            <span class="fw-semibold">@log.PreviousRiskScore &rarr; @log.NewRiskScore</span>
+                            <div class="@(diff > 0 ? "text-danger" : diff < 0 ? "text-success" : "text-muted")">
+                                @(diff > 0 ? $"+{diff}" : $"{diff}")
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="dg-card p-3">
+            <h2 class="h5 mb-2">Recent AI Image Screening Results</h2>
+            <div class="list-group list-group-flush small">
+                @foreach (var img in Model.RecentImageAnalyses.Take(4))
+                {
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between">
+                            <strong>Report #@img.ReportImage?.ReportId (@img.ReportImage?.Report?.Area?.AreaName)</strong>
+                            <span class="badge badge-sev-@img.EstimatedVisualSeverity">@img.WaterloggingConfidence% conf.</span>
+                        </div>
+                        <div class="text-muted">@img.AnalysisSummary</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

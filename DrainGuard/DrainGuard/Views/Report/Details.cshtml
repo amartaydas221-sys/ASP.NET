@@ -1,0 +1,277 @@
+@model ReportDetailsViewModel
+@{
+    ViewData["Title"] = $"Report #{Model.Report.ReportId}";
+    var r = Model.Report;
+    var lifecycleSteps = new[]
+    {
+        ReportStatus.Submitted,
+        ReportStatus.Verified,
+        ReportStatus.Assigned,
+        ReportStatus.InProgress,
+        ReportStatus.PendingVerification,
+        ReportStatus.Completed
+    };
+    int currentIdx = Array.IndexOf(lifecycleSteps, r.Status);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-1">
+            Waterlogging Report #@r.ReportId
+        </h1>
+        <div class="text-muted small">
+            @(r.Area?.AreaName ?? "Dhaka") (@r.Area?.WardNumber) &bull; Reported @r.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Model.GoogleMapsDirectionsUrl" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-compass me-1"></i>Navigate in Google Maps
+        </a>
+        @if (User.IsInRole(AppRoles.Admin))
+        {
+            <a asp-controller="Admin" asp-action="AssignTask" asp-route-reportId="@r.ReportId" class="btn btn-primary btn-sm">
+                <i class="bi bi-person-check me-1"></i>Assign Crew
+            </a>
+        }
+    </div>
+</div>
+
+<div class="dg-card p-3 mb-4">
+    <div class="small fw-bold text-uppercase text-muted mb-2">Complaint / Incident Lifecycle</div>
+    <div class="row g-2 text-center">
+        @for (int i = 0; i < lifecycleSteps.Length; i++)
+        {
+            var step = lifecycleSteps[i];
+            bool done = currentIdx >= i;
+            bool active = r.Status == step;
+            string pillClass = active ? "bg-primary text-white" : done ? "bg-success text-white" : "bg-light text-muted border";
+            <div class="col-6 col-md-2">
+                <div class="rounded-2 py-2 px-1 small fw-semibold @pillClass">
+                    @(i + 1). @step
+                </div>
+            </div>
+        }
+    </div>
+    @if (r.Status == ReportStatus.Escalated || r.Status == ReportStatus.Rejected)
+    {
+        <div class="mt-2 small text-danger fw-semibold"><i class="bi bi-exclamation-octagon me-1"></i>Current Exception Status: @r.Status</div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="dg-card p-4 mb-4">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge badge-sev-@r.Severity fs-6">Severity: @r.Severity</span>
+                <span class="badge bg-dark fs-6">Cleanup Priority: @r.PriorityScore / 100 (@r.PriorityCategory)</span>
+                <span class="badge bg-secondary fs-6">Status: @r.Status</span>
+                @if (r.IsVerified)
+                {
+                    <span class="badge bg-success fs-6"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                }
+            </div>
+
+            <p class="mb-3">@r.Description</p>
+
+            <div class="row g-3 small bg-light rounded p-3 mb-3">
+                <div class="col-sm-6"><strong>Address / Landmark:</strong> @(r.Address ?? "Not specified")</div>
+                <div class="col-sm-6"><strong>GPS Coordinates:</strong> @r.Latitude.ToString("F6"), @r.Longitude.ToString("F6")</div>
+                <div class="col-sm-6"><strong>Water Depth:</strong> @r.EstimatedWaterDepth @(r.EstimatedDepthInches.HasValue ? $"({r.EstimatedDepthInches} in)" : "")</div>
+                <div class="col-sm-6"><strong>Road Accessibility:</strong> @r.RoadAccessibility</div>
+                @if (r.Drain != null)
+                {
+                    <div class="col-12">
+                        <strong>Linked Drain:</strong> @r.Drain.ReferenceCode - @r.Drain.DrainName (@r.Drain.Condition)
+                        &bull; <span class="badge bg-info text-dark">Drain Health Score: @r.Drain.HealthScore / 100</span>
+                    </div>
+                }
+            </div>
+
+            <h2 class="h6 fw-bold mb-2">Submitted Photographs &amp; AI Image Analysis</h2>
+            @if (!r.Images.Any())
+            {
+                <p class="small text-muted">No citizen photographs attached.</p>
+            }
+            else
+            {
+                <div class="row g-3 dg-photo-grid">
+                    @foreach (var img in r.Images)
+                    {
+                        <div class="col-md-6">
+                            <div class="border rounded p-2 h-100 bg-white">
+                                <a href="@img.ImagePath" target="_blank">
+                                    <img src="@img.ImagePath" alt="Report evidence" />
+                                </a>
+                                @if (img.AnalysisResult != null)
+                                {
+                                    <div class="mt-2 small">
+                                        <span class="badge badge-sev-@img.AnalysisResult.EstimatedVisualSeverity">AI Visual: @img.AnalysisResult.EstimatedVisualSeverity (@img.AnalysisResult.WaterloggingConfidence%)</span>
+                                        @if (img.AnalysisResult.NeedsHumanReview)
+                                        {
+                                            <span class="badge bg-warning text-dark">Human Review Recommended</span>
+                                        }
+                                        <div class="text-muted mt-1">@img.AnalysisResult.AnalysisSummary</div>
+                                        <div class="text-muted" style="font-size:0.75rem;"><strong>Debris cues:</strong> @img.AnalysisResult.DebrisIndicators</div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (Model.LatestTask != null)
+        {
+            var t = Model.LatestTask;
+            var beforeImgs = t.TaskImages.Where(x => x.ImageType == TaskImageType.Before).ToList();
+            var afterImgs = t.TaskImages.Where(x => x.ImageType == TaskImageType.After).ToList();
+
+            <div class="dg-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h5 mb-0">Assigned Cleaning Task #@t.TaskId</h2>
+                    @if (User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Supervisor) || User.IsInRole(AppRoles.Cleaner))
+                    {
+                        <a asp-controller="Task" asp-action="Details" asp-route-id="@t.TaskId" class="btn btn-sm btn-outline-primary">Open Task Workspace</a>
+                    }
+                </div>
+                <div class="small mb-3">
+                    <strong>Crew:</strong> @t.Team?.TeamName (@t.Team?.VehicleCode) &bull;
+                    <strong>Task Status:</strong> <span class="badge bg-info text-dark">@t.Status</span>
+                </div>
+                @if (!string.IsNullOrEmpty(t.CompletionNotes))
+                {
+                    <p class="small mb-3"><strong>Field Notes:</strong> @t.CompletionNotes</p>
+                }
+
+                @if (beforeImgs.Any() || afterImgs.Any())
+                {
+                    <h3 class="h6 fw-bold mb-2">Before / After Cleaning Verification</h3>
+                    <div class="row g-3 dg-photo-grid">
+                        <div class="col-md-6">
+                            <div class="border rounded p-2 bg-light h-100">
+                                <div class="small fw-bold text-warning-emphasis mb-1">BEFORE CLEANING</div>
+                                @if (beforeImgs.Any())
+                                {
+                                    <img src="@beforeImgs.First().ImagePath" alt="Before cleaning" />
+                                }
+                                else
+                                {
+                                    <div class="small text-muted py-4 text-center">No Before photo uploaded</div>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-2 bg-light h-100">
+                                <div class="small fw-bold text-success mb-1">AFTER CLEANING</div>
+                                @if (afterImgs.Any())
+                                {
+                                    <img src="@afterImgs.First().ImagePath" alt="After cleaning" />
+                                }
+                                else
+                                {
+                                    <div class="small text-muted py-4 text-center">No After photo uploaded yet</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="dg-card p-4">
+            <h2 class="h5 mb-3">Incident Detail Timeline</h2>
+            @if (!r.StatusHistory.Any())
+            {
+                <p class="small text-muted mb-0">No status changes logged yet.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var h in r.StatusHistory)
+                    {
+                        <li class="list-group-item px-0 small">
+                            <div class="d-flex justify-content-between">
+                                <strong>@h.PreviousStatus &rarr; @h.NewStatus</strong>
+                                <span class="text-muted">@h.ChangedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
+                            </div>
+                            <div class="text-muted">@h.Notes</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        @if (Model.LatestPriorityAudit != null)
+        {
+            var p = Model.LatestPriorityAudit;
+            <div class="dg-card p-3 mb-4">
+                <h2 class="h5 mb-2">AI Cleanup Priority Breakdown</h2>
+                <ul class="list-group list-group-flush small mb-2">
+                    <li class="list-group-item d-flex justify-content-between px-0"><span>Water Depth (30%)</span><strong>@p.WaterDepthScore</strong></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span>Road Access (25%)</span><strong>@p.RoadAccessibilityScore</strong></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span>Verified Reports (15%)</span><strong>@p.VerifiedReportScore (@p.DuplicateCount)</strong></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span>Duration (15%)</span><strong>@p.DurationScore</strong></li>
+                    <li class="list-group-item d-flex justify-content-between px-0"><span>Location Importance (15%)</span><strong>@p.LocationImportanceScore</strong></li>
+                    <li class="list-group-item d-flex justify-content-between px-0 bg-light fw-bold"><span>Total Cleanup Priority</span><span>@p.TotalScore / 100</span></li>
+                </ul>
+                <div class="text-muted" style="font-size:0.75rem;">Reason: @p.Reason</div>
+            </div>
+        }
+
+        @if (User.IsInRole(AppRoles.Admin))
+        {
+            <div class="dg-card p-3 mb-4">
+                <h2 class="h5 mb-3">Admin Priority Review</h2>
+                <form asp-controller="Admin" asp-action="OverridePriority" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ReportId" value="@r.ReportId" />
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Water Depth</label>
+                        <select name="EstimatedWaterDepth" class="form-select form-select-sm">
+                            @foreach (var item in Enum.GetValues<WaterDepthLevel>())
+                            {
+                                <option value="@((int)item)" selected="@(r.EstimatedWaterDepth == item)">@item</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Road Accessibility</label>
+                        <select name="RoadAccessibility" class="form-select form-select-sm">
+                            @foreach (var item in Enum.GetValues<RoadAccessibilityLevel>())
+                            {
+                                <option value="@((int)item)" selected="@(r.RoadAccessibility == item)">@item</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Location Importance (0-100)</label>
+                        <input type="number" name="LocationImportanceScore" value="@r.LocationImportanceScore" min="0" max="100" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Adjustment Reason</label>
+                        <input type="text" name="Reason" value="Administrator review adjustment" class="form-control form-control-sm" required />
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">Recalculate Priority</button>
+                </form>
+            </div>
+        }
+
+        @if (Model.PossibleDuplicates.Any())
+        {
+            <div class="dg-card p-3">
+                <h2 class="h6 fw-bold mb-2">Grouped Duplicate / Nearby Reports</h2>
+                <div class="list-group list-group-flush small">
+                    @foreach (var dup in Model.PossibleDuplicates)
+                    {
+                        <a asp-action="Details" asp-route-id="@dup.ReportId" class="list-group-item list-group-item-action px-0">
+                            <strong>#@dup.ReportId</strong> &bull; @(dup.Address ?? dup.Area?.AreaName) (@dup.Status)
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

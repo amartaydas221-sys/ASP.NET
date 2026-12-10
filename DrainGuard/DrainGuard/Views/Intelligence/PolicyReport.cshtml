@@ -1,0 +1,70 @@
+@model PolicyReportViewModel
+@{
+    ViewData["Title"] = "Downloadable Policy Report";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 d-print-none">
+    <div>
+        <h1 class="h3 mb-1">DrainGuard BD - Urban Drainage Policy Report</h1>
+        <div class="text-muted small">Generated @Model.GeneratedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") by @Model.GeneratedBy</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="DownloadPolicyCsv" class="btn btn-success btn-sm"><i class="bi bi-filetype-csv me-1"></i>Download CSV</a>
+        <a asp-action="DownloadPolicyBriefHtml" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-arrow-down me-1"></i>Download HTML Brief</a>
+        <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm"><i class="bi bi-printer me-1"></i>Print / Save PDF</button>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2"><div class="dg-kpi-card"><div class="small text-muted">Total Reports</div><div class="dg-kpi-value text-primary">@Model.TotalReports</div></div></div>
+    <div class="col-6 col-lg-2"><div class="dg-kpi-card"><div class="small text-muted">Verified</div><div class="dg-kpi-value text-info">@Model.VerifiedReports</div></div></div>
+    <div class="col-6 col-lg-2"><div class="dg-kpi-card"><div class="small text-muted">Grouped Dups</div><div class="dg-kpi-value text-secondary">@Model.DuplicateReportsGrouped</div></div></div>
+    <div class="col-6 col-lg-2"><div class="dg-kpi-card"><div class="small text-muted">Completed</div><div class="dg-kpi-value text-success">@Model.CompletedCleanings</div></div></div>
+    <div class="col-6 col-lg-2"><div class="dg-kpi-card"><div class="small text-muted">Avg Drain Health</div><div class="dg-kpi-value text-warning">@Model.AverageDrainHealthScore</div></div></div>
+    <div class="col-6 col-lg-2"><div class="dg-kpi-card"><div class="small text-muted">Avg Resolution</div><div class="dg-kpi-value text-dark">@Model.AverageResolutionHours h</div></div></div>
+</div>
+
+<div class="dg-card p-4 mb-4">
+    <h2 class="h5 mb-3">Pilot Area Risk &amp; Maintenance Summary</h2>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Area</th>
+                    <th>City Corporation</th>
+                    <th>Ward</th>
+                    <th>Total Reports</th>
+                    <th>Active High/Critical</th>
+                    <th>Completed</th>
+                    <th>Avg Drain Health</th>
+                    <th>Predicted Risk</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.AreaSummaries)
+                {
+                    <tr>
+                        <td class="fw-semibold">@a.AreaName</td>
+                        <td class="small">@a.CityCorporation</td>
+                        <td>@a.WardNumber</td>
+                        <td>@a.TotalReports</td>
+                        <td>@a.ActiveCriticalOrHigh</td>
+                        <td>@a.CompletedTasks</td>
+                        <td>@a.AverageDrainHealth.ToString("F1") / 100</td>
+                        <td><span class="badge badge-sev-@a.RiskLevel">@a.CurrentRiskScore.ToString("F1") (@a.RiskLevel)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="dg-card p-4">
+    <h2 class="h5 mb-3">Actionable Policy Recommendations</h2>
+    <ul class="mb-0">
+        @foreach (var rec in Model.PolicyRecommendations)
+        {
+            <li class="mb-2">@rec</li>
+        }
+    </ul>
+</div>

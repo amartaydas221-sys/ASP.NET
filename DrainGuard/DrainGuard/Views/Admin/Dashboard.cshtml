@@ -1,0 +1,189 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "City Corporation Admin Dashboard";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">City Corporation Administrator Dashboard</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Teams" class="btn btn-outline-primary btn-sm"><i class="bi bi-people-fill me-1"></i>Manage Teams</a>
+        <a asp-controller="Map" asp-action="Index" class="btn btn-primary btn-sm"><i class="bi bi-map me-1"></i>Full Dhaka Map</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Total Reports</div>
+            <div class="dg-kpi-value text-primary">@Model.TotalReports</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Critical &amp; High</div>
+            <div class="dg-kpi-value text-danger">@Model.CriticalAndHighReports</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Unassigned</div>
+            <div class="dg-kpi-value text-warning">@Model.UnassignedReports</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Active Teams</div>
+            <div class="dg-kpi-value text-info">@Model.ActiveCleaningTeams</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Completed Tasks</div>
+            <div class="dg-kpi-value text-success">@Model.CompletedTasks</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Grouped Duplicates</div>
+            <div class="dg-kpi-value text-secondary">@Model.PossibleDuplicatesCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="dg-card p-3 mb-4">
+    <form asp-action="Dashboard" method="get" class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Area</label>
+            <select name="AreaId" class="form-select form-select-sm">
+                <option value="">All Areas</option>
+                @foreach (var area in Model.Areas)
+                {
+                    <option value="@area.AreaId" selected="@(Model.Filter.AreaId == area.AreaId)">@area.AreaName</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Severity</label>
+            <select name="Severity" class="form-select form-select-sm">
+                <option value="">All</option>
+                @foreach (var sev in Enum.GetValues<ReportSeverity>())
+                {
+                    <option value="@((int)sev)" selected="@(Model.Filter.Severity == sev)">@sev</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Status</label>
+            <select name="Status" class="form-select form-select-sm">
+                <option value="">All</option>
+                @foreach (var st in Enum.GetValues<ReportStatus>())
+                {
+                    <option value="@((int)st)" selected="@(Model.Filter.Status == st)">@st</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">From Date</label>
+            <input type="date" name="FromDate" value="@Model.Filter.FromDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mt-4">
+                <input type="checkbox" name="OnlyUnassigned" value="true" checked="@Model.Filter.OnlyUnassigned" class="form-check-input" id="onlyUnassigned" />
+                <label class="form-check-label small" for="onlyUnassigned">Unassigned Only</label>
+            </div>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+            <a asp-action="Dashboard" class="btn btn-outline-secondary btn-sm">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-9">
+        <div class="dg-card p-3">
+            <h2 class="h5 mb-3">Priority-Ranked Waterlogging Queue</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Report</th>
+                            <th>Area &amp; Location</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Assigned Team</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.PriorityQueue)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">#@r.ReportId</div>
+                                    <div class="small text-muted">@r.CreatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</div>
+                                    @if (r.DuplicateGroupId.HasValue)
+                                    {
+                                        <span class="badge bg-warning text-dark">Group #@r.DuplicateGroupId</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@r.AreaName</div>
+                                    <div class="small text-muted">@(r.Address ?? "Dhaka GPS")</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-sev-@r.Severity">@r.PriorityScore / 100 (@r.PriorityCategory)</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">@r.Status</span>
+                                    @if (r.IsVerified)
+                                    {
+                                        <div class="small text-success"><i class="bi bi-check-circle-fill"></i> Verified</div>
+                                    }
+                                </td>
+                                <td class="small">
+                                    @(r.AssignedTeamName ?? "Unassigned")
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-controller="Report" asp-action="Details" asp-route-id="@r.ReportId" class="btn btn-outline-secondary">View</a>
+                                        @if (!r.IsVerified && r.Status == ReportStatus.Submitted)
+                                        {
+                                            <form asp-action="VerifyReport" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="reportId" value="@r.ReportId" />
+                                                <input type="hidden" name="approve" value="true" />
+                                                <button type="submit" class="btn btn-outline-success">Verify</button>
+                                            </form>
+                                        }
+                                        @if (r.Status != ReportStatus.Completed && r.Status != ReportStatus.Rejected)
+                                        {
+                                            <a asp-action="AssignTask" asp-route-reportId="@r.ReportId" class="btn btn-primary">Assign</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="dg-card p-3">
+            <h2 class="h6 fw-bold mb-3">Reports by Pilot Area</h2>
+            <ul class="list-group list-group-flush small">
+                @foreach (var kv in Model.AreaReportCounts.OrderByDescending(x => x.Value))
+                {
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>@kv.Key</span>
+                        <span class="badge bg-primary rounded-pill">@kv.Value</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

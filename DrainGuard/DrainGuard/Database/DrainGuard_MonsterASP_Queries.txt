@@ -1,0 +1,222 @@
+-- ============================================================================
+-- DrainGuard BD - MonsterASP Web SQL Queries (Database: db85825)
+-- Run the DrainGuard web app once first (F5 in VS 2022) so DbInitializer
+-- creates all tables and seeds sample data in db85825, then execute below.
+-- ============================================================================
+
+-- 1. VERIFY ALL TABLES IN db85825
+SELECT TABLE_SCHEMA, TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_TYPE = 'BASE TABLE'
+ORDER BY TABLE_NAME;
+
+-- 2. REAL-TIME RAINFALL & WEATHER MONITORING
+SELECT TOP 10
+    w.ObservationId,
+    ISNULL(a.AreaName, 'Dhaka-Wide') AS ScopeArea,
+    w.Source,
+    w.RainfallMmPerHour,
+    w.ForecastNext3HoursMm,
+    w.TemperatureCelsius,
+    w.HumidityPercent,
+    w.WindSpeedKmh,
+    w.WeatherCondition,
+    w.IsHeavyRainAlert,
+    w.ObservedAt
+FROM dbo.WeatherObservations w
+LEFT JOIN dbo.Areas a ON w.AreaId = a.AreaId
+ORDER BY w.ObservedAt DESC;
+
+-- 3. AI WATERLOGGING RISK PREDICTION (LATEST PER PILOT AREA)
+WITH LatestPred AS (
+    SELECT *,
+           ROW_NUMBER() OVER (PARTITION BY AreaId ORDER BY PredictedAt DESC) AS rn
+    FROM dbo.WaterloggingRiskPredictions
+)
+SELECT
+    a.AreaName,
+    a.WardNumber,
+    a.CityCorporation,
+    p.RiskScore,
+    CASE p.RiskLevel
+        WHEN 4 THEN 'Critical'
+        WHEN 3 THEN 'High'
+        WHEN 2 THEN 'Medium'
+        ELSE 'Low'
+    END AS RiskCategory,
+    p.RainfallContribution,
+    p.DrainHealthContribution,
+    p.HistoricalDensityContribution,
+    p.ActiveIncidentsContribution,
+    p.Explanation,
+    p.PredictedAt
+FROM LatestPred p
+INNER JOIN dbo.Areas a ON p.AreaId = a.AreaId
+WHERE p.rn = 1
+ORDER BY p.RiskScore DESC;
+
+-- 4. DYNAMIC RISK UPDATE AUDIT LOG
+SELECT TOP 25
+    l.LogId,
+    a.AreaName,
+    l.PreviousRiskScore,
+    l.NewRiskScore,
+    CAST(ROUND(l.NewRiskScore - l.PreviousRiskScore, 1) AS DECIMAL(5,1)) AS RiskDelta,
+    l.TriggerEvent,
+    l.UpdatedAt
+FROM dbo.RiskUpdateLogs l
+INNER JOIN dbo.Areas a ON l.AreaId = a.AreaId
+ORDER BY l.UpdatedAt DESC;
+
+-- 5. AI CLEANUP PRIORITY & DRAIN HEALTH SCORE RANKING
+SELECT
+    d.ReferenceCode,
+    d.DrainName,
+    a.AreaName,
+    d.DrainType,
+    d.HealthScore,
+    d.BlockageRiskFactor,
+    CASE d.Condition
+        WHEN 1 THEN 'Good'
+        WHEN 2 THEN 'Partially Blocked'
+        WHEN 3 THEN 'Severely Blocked'
+        ELSE 'Damaged'
+    END AS DrainCondition,
+    COUNT(r.ReportId) AS LinkedReports,
+    d.LastInspectionDate,
+    d.LastCleanedAt
+FROM dbo.Drains d
+INNER JOIN dbo.Areas a ON d.AreaId = a.AreaId
+LEFT JOIN dbo.WaterloggingReports r ON r.DrainId = d.DrainId
+GROUP BY d.ReferenceCode, d.DrainName, a.AreaName, d.DrainType, d.HealthScore,
+         d.BlockageRiskFactor, d.Condition, d.LastInspectionDate, d.LastCleanedAt
+ORDER BY d.HealthScore ASC;
+
+-- 6. CITIZEN REPORTS, DUPLICATE DETECTION & AI IMAGE SCREENING
+SELECT
+    r.ReportId,
+    a.AreaName,
+    r.Address,
+    r.Latitude,
+    r.Longitude,
+    r.PriorityScore,
+    CASE r.Severity
+        WHEN 4 THEN 'Critical'
+        WHEN 3 THEN 'High'
+        WHEN 2 THEN 'Medium'
+        ELSE 'Low'
+    END AS Severity,
+    CASE r.Status
+        WHEN 1 THEN 'Submitted'
+        WHEN 2 THEN 'Verified'
+        WHEN 3 THEN 'Assigned'
+        WHEN 4 THEN 'InProgress'
+        WHEN 5 THEN 'PendingVerification'
+        WHEN 6 THEN 'Completed'
+        WHEN 7 THEN 'Rejected'
+        ELSE 'Escalated'
+    END AS LifecycleStatus,
+    r.IsVerified,
+    r.DuplicateGroupId,
+    ia.WaterloggingConfidence,
+    ia.DebrisIndicators,
+    ia.NeedsHumanReview,
+    r.CreatedAt
+FROM dbo.WaterloggingReports r
+INNER JOIN dbo.Areas a ON r.AreaId = a.AreaId
+LEFT JOIN dbo.ReportImages ri ON ri.ReportId = r.ReportId
+LEFT JOIN dbo.ImageAnalysisResults ia ON ia.ReportImageId = ri.ImageId
+ORDER BY r.PriorityScore DESC, r.CreatedAt DESC;
+
+-- 7. CREW MANAGEMENT, BEFORE/AFTER VERIFICATION & TASK TIMING
+SELECT
+    t.TaskId,
+    ct.TeamName,
+    ct.VehicleCode,
+    ct.CapacityPerShift,
+    CASE ct.AvailabilityStatus
+        WHEN 1 THEN 'Available'
+        WHEN 2 THEN 'Deployed'
+        WHEN 3 THEN 'Standby'
+        ELSE 'OffDuty'
+    END AS CrewAvailability,
+    r.ReportId,
+    a.AreaName,
+    t.PriorityScore,
+    CASE t.Status
+        WHEN 1 THEN 'Assigned'
+        WHEN 2 THEN 'InProgress'
+        WHEN 3 THEN 'PendingVerification'
+        WHEN 4 THEN 'Completed'
+        WHEN 5 THEN 'Rejected'
+        WHEN 6 THEN 'Blocked'
+        ELSE 'Escalated'
+    END AS TaskStatus,
+    t.AssignedAt,
+    t.TargetCompletionAt,
+    t.CompletedAt,
+    t.VerifiedAt,
+    SUM(CASE WHEN ti.ImageType = 1 THEN 1 ELSE 0 END) AS BeforePhotoCount,
+    SUM(CASE WHEN ti.ImageType = 2 THEN 1 ELSE 0 END) AS AfterPhotoCount
+FROM dbo.CleaningTasks t
+INNER JOIN dbo.CleaningTeams ct ON t.TeamId = ct.TeamId
+INNER JOIN dbo.WaterloggingReports r ON t.ReportId = r.ReportId
+INNER JOIN dbo.Areas a ON r.AreaId = a.AreaId
+LEFT JOIN dbo.TaskImages ti ON ti.TaskId = t.TaskId
+GROUP BY t.TaskId, ct.TeamName, ct.VehicleCode, ct.CapacityPerShift,
+         ct.AvailabilityStatus, r.ReportId, a.AreaName, t.PriorityScore,
+         t.Status, t.AssignedAt, t.TargetCompletionAt, t.CompletedAt, t.VerifiedAt
+ORDER BY t.AssignedAt DESC;
+
+-- 8. INCIDENT DETAIL LIFECYCLE TIMELINE (ALL EVENTS)
+SELECT
+    h.HistoryId,
+    h.ReportId,
+    a.AreaName,
+    h.PreviousStatus,
+    h.NewStatus,
+    u.FullName AS ChangedBy,
+    h.Notes,
+    h.ChangedAt
+FROM dbo.ReportStatusHistories h
+INNER JOIN dbo.WaterloggingReports r ON h.ReportId = r.ReportId
+INNER JOIN dbo.Areas a ON r.AreaId = a.AreaId
+LEFT JOIN dbo.AspNetUsers u ON h.ChangedById = u.Id
+ORDER BY h.ReportId ASC, h.ChangedAt ASC;
+
+-- 9. USER ALERTS & NOTIFICATIONS
+SELECT TOP 30
+    n.NotificationId,
+    u.Email AS RecipientEmail,
+    u.RoleName,
+    n.Title,
+    CASE n.AlertLevel WHEN 3 THEN 'Critical' WHEN 2 THEN 'Warning' ELSE 'Info' END AS AlertLevel,
+    CASE n.AlertType
+        WHEN 1 THEN 'StatusUpdate'
+        WHEN 2 THEN 'HeavyRainRisk'
+        WHEN 3 THEN 'NearbyWaterlogging'
+        ELSE 'SystemBroadcast'
+    END AS AlertType,
+    n.Message,
+    n.IsRead,
+    n.CreatedAt
+FROM dbo.Notifications n
+INNER JOIN dbo.AspNetUsers u ON n.UserId = u.Id
+ORDER BY n.CreatedAt DESC;
+
+-- 10. POLICY REPORT SUMMARY AGGREGATION (BY DHAKA AREA)
+SELECT
+    a.AreaName,
+    a.CityCorporation,
+    a.WardNumber,
+    COUNT(DISTINCT r.ReportId) AS TotalReports,
+    SUM(CASE WHEN r.IsVerified = 1 THEN 1 ELSE 0 END) AS VerifiedReports,
+    SUM(CASE WHEN r.Status = 6 THEN 1 ELSE 0 END) AS CompletedReports,
+    ROUND(AVG(d.HealthScore), 1) AS AvgDrainHealthScore,
+    ROUND(AVG(CAST(DATEDIFF(MINUTE, t.AssignedAt, t.CompletedAt) AS FLOAT) / 60.0), 1) AS AvgResolutionHours
+FROM dbo.Areas a
+LEFT JOIN dbo.WaterloggingReports r ON r.AreaId = a.AreaId
+LEFT JOIN dbo.Drains d ON d.AreaId = a.AreaId
+LEFT JOIN dbo.CleaningTasks t ON t.ReportId = r.ReportId AND t.CompletedAt IS NOT NULL
+GROUP BY a.AreaName, a.CityCorporation, a.WardNumber
+ORDER BY TotalReports DESC;

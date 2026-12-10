@@ -1,0 +1,203 @@
+@model TaskDetailsViewModel
+@{
+    ViewData["Title"] = $"Cleaning Task #{Model.Task.TaskId}";
+    var t = Model.Task;
+    var r = t.Report;
+    var beforeImages = t.TaskImages.Where(i => i.ImageType == TaskImageType.Before).ToList();
+    var afterImages = t.TaskImages.Where(i => i.ImageType == TaskImageType.After).ToList();
+    var otherImages = t.TaskImages.Where(i => i.ImageType == TaskImageType.Evidence).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-1">
+            Cleaning Task #@t.TaskId
+        </h1>
+        <div class="text-muted small">
+            Report #@t.ReportId &bull; @(r?.Area?.AreaName ?? "Dhaka") &bull; Crew: <strong>@t.Team?.TeamName</strong> (@t.Team?.VehicleCode)
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="@Model.GoogleMapsDirectionsUrl" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-compass me-1"></i>Navigate with Google Maps
+        </a>
+        <a asp-controller="Report" asp-action="Details" asp-route-id="@t.ReportId" class="btn btn-outline-secondary btn-sm">View Report Lifecycle</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="dg-card p-4 mb-4">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-primary fs-6">Task Status: @t.Status</span>
+                <span class="badge bg-dark fs-6">Priority Score: @t.PriorityScore / 100</span>
+                @if (r?.Drain != null)
+                {
+                    <span class="badge bg-info text-dark fs-6">Drain Health: @r.Drain.HealthScore / 100</span>
+                }
+            </div>
+
+            <div class="small bg-light rounded p-3 mb-3">
+                <div><strong>Location:</strong> @(r?.Address ?? "Dhaka GPS") (@r?.Latitude.ToString("F5"), @r?.Longitude.ToString("F5"))</div>
+                <div class="mt-1"><strong>Problem Description:</strong> @r?.Description</div>
+                <div class="mt-1"><strong>Assigned At:</strong> @t.AssignedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                @if (t.TargetCompletionAt.HasValue)
+                {
+                    <div class="mt-1"><strong>Target Completion:</strong> @t.TargetCompletionAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                }
+                @if (!string.IsNullOrEmpty(t.CompletionNotes))
+                {
+                    <div class="mt-1"><strong>Field Completion Notes:</strong> @t.CompletionNotes</div>
+                }
+                @if (!string.IsNullOrEmpty(t.BlockerIssue))
+                {
+                    <div class="mt-1 text-danger"><strong>Reported Blocker:</strong> @t.BlockerIssue</div>
+                }
+                @if (!string.IsNullOrEmpty(t.VerificationNotes))
+                {
+                    <div class="mt-1 text-success"><strong>Supervisor Verification Notes:</strong> @t.VerificationNotes</div>
+                }
+            </div>
+
+            <h2 class="h6 fw-bold mb-2">Before / After Verification Comparison</h2>
+            <div class="row g-3 dg-photo-grid mb-3">
+                <div class="col-md-6">
+                    <div class="border rounded p-2 bg-light h-100">
+                        <div class="small fw-bold text-warning-emphasis mb-1">BEFORE CLEANING</div>
+                        @if (beforeImages.Any())
+                        {
+                            @foreach (var bi in beforeImages)
+                            {
+                                <img src="@bi.ImagePath" alt="Before cleaning" class="mb-2" />
+                            }
+                        }
+                        else
+                        {
+                            <div class="small text-muted py-4 text-center">No Before-Cleaning photo uploaded</div>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="border rounded p-2 bg-light h-100">
+                        <div class="small fw-bold text-success mb-1">AFTER CLEANING</div>
+                        @if (afterImages.Any())
+                        {
+                            @foreach (var ai in afterImages)
+                            {
+                                <img src="@ai.ImagePath" alt="After cleaning" class="mb-2" />
+                            }
+                        }
+                        else
+                        {
+                            <div class="small text-muted py-4 text-center">No After-Cleaning photo uploaded yet</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (otherImages.Any())
+            {
+                <h3 class="h6 fw-bold mb-2">Additional Field Evidence</h3>
+                <div class="row g-2 dg-photo-grid mb-3">
+                    @foreach (var oi in otherImages)
+                    {
+                        <div class="col-sm-6 col-md-4"><img src="@oi.ImagePath" alt="Evidence" /></div>
+                    }
+                </div>
+            }
+
+            @if (r?.StatusHistory.Any() == true)
+            {
+                <h2 class="h6 fw-bold mt-4 mb-2">Incident Detail Timeline</h2>
+                <ul class="list-group list-group-flush small">
+                    @foreach (var h in r.StatusHistory)
+                    {
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <strong>@h.PreviousStatus &rarr; @h.NewStatus</strong>
+                                <span class="text-muted">@h.ChangedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</span>
+                            </div>
+                            <div class="text-muted">@h.Notes</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        @if (User.IsInRole(AppRoles.Cleaner) || User.IsInRole(AppRoles.Admin))
+        {
+            <div class="dg-card p-4 mb-4">
+                <h2 class="h5 mb-3">Update Field Progress &amp; Upload Photos</h2>
+                <form asp-action="UpdateProgress" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TaskId" value="@t.TaskId" />
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">New Task Status</label>
+                        <select name="NewStatus" class="form-select form-select-sm">
+                            <option value="@((int)CleaningTaskStatus.InProgress)" selected="@(Model.ProgressForm.NewStatus == CleaningTaskStatus.InProgress)">In Progress</option>
+                            <option value="@((int)CleaningTaskStatus.PendingVerification)" selected="@(Model.ProgressForm.NewStatus == CleaningTaskStatus.PendingVerification)">Submit for Verification (After-Cleaning)</option>
+                            <option value="@((int)CleaningTaskStatus.Blocked)">Blocked / Issue Prevents Completion</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Photo Category</label>
+                        <select name="ImageType" class="form-select form-select-sm">
+                            <option value="@((int)TaskImageType.Before)">Before Cleaning</option>
+                            <option value="@((int)TaskImageType.After)" selected>After Cleaning</option>
+                            <option value="@((int)TaskImageType.Evidence)">Other Field Evidence</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Upload Photos (JPG, PNG, WebP)</label>
+                        <input type="file" name="Photos" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Completion / Progress Notes</label>
+                        <textarea name="CompletionNotes" rows="3" class="form-control form-control-sm" placeholder="Describe debris removed or progress...">@Model.ProgressForm.CompletionNotes</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Blocker / Issue (if unable to complete)</label>
+                        <input type="text" name="BlockerIssue" value="@Model.ProgressForm.BlockerIssue" class="form-control form-control-sm" placeholder="e.g., Collapsed pipe requires heavy excavator" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Save Field Update</button>
+                </form>
+            </div>
+        }
+
+        @if (User.IsInRole(AppRoles.Supervisor) || User.IsInRole(AppRoles.Admin))
+        {
+            <div class="dg-card p-4">
+                <h2 class="h5 mb-3">Supervisor Verification</h2>
+                <form asp-action="VerifyCompletion" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TaskId" value="@t.TaskId" />
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Verification / Escalation Notes</label>
+                        <textarea name="VerificationNotes" rows="3" class="form-control form-control-sm" placeholder="Review of after-cleaning photo and drain flow..."></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="Approve" value="true" class="btn btn-success">
+                            <i class="bi bi-check-circle me-1"></i>Approve &amp; Mark Completed
+                        </button>
+                        <button type="submit" name="Approve" value="false" class="btn btn-outline-warning text-dark">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Reject &amp; Return to Team
+                        </button>
+                        <button type="submit" name="Escalate" value="true" class="btn btn-outline-danger">
+                            <i class="bi bi-exclamation-triangle me-1"></i>Escalate Unresolved Problem
+                        </button>
+                    </div>
+                </form>
+            </div>
+        }
+    </div>
+</div>

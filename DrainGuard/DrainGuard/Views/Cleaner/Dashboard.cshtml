@@ -1,0 +1,74 @@
+@model CleanerDashboardViewModel
+@{
+    ViewData["Title"] = "Field Cleaner Dashboard";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Field Worker Dashboard</h1>
+        <div class="text-muted small">@Model.CleanerName &bull; Team: <strong>@Model.TeamName</strong></div>
+    </div>
+    <a asp-controller="Map" asp-action="Index" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-map me-1"></i>View Dhaka Map
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Assigned / Pending Start</div>
+            <div class="dg-kpi-value text-warning">@Model.AssignedCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">In Progress</div>
+            <div class="dg-kpi-value text-primary">@Model.InProgressCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dg-kpi-card">
+            <div class="text-muted small">Submitted / Completed</div>
+            <div class="dg-kpi-value text-success">@Model.CompletedCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="dg-card p-3">
+    <h2 class="h5 mb-3">Assigned Cleaning Tasks</h2>
+    @if (!Model.Tasks.Any())
+    {
+        <div class="text-muted text-center py-4">No cleaning tasks assigned to your team right now.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var task in Model.Tasks)
+            {
+                <div class="col-md-6">
+                    <div class="border rounded-3 p-3 h-100 bg-white">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong>Task #@task.TaskId</strong> &bull; @task.AreaName
+                            </div>
+                            <span class="badge badge-sev-@task.Severity">Priority @task.PriorityScore</span>
+                        </div>
+                        <div class="small text-muted mb-2">@(task.Address ?? "Dhaka Location")</div>
+                        <p class="small mb-2">@task.Description</p>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                            <span class="badge bg-secondary">@task.Status</span>
+                            <div class="d-flex gap-2">
+                                <a href="@task.GoogleMapsDirectionsUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-compass me-1"></i>Navigate
+                                </a>
+                                <a asp-controller="Task" asp-action="Details" asp-route-id="@task.TaskId" class="btn btn-sm btn-primary">
+                                    Update &amp; Upload Photos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

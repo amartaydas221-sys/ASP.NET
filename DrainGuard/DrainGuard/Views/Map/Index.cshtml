@@ -1,0 +1,156 @@
+@model MapExplorerViewModel
+@{
+    ViewData["Title"] = "Interactive Dhaka Risk Map";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 mb-0"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Dhaka Waterlogging &amp; Risk Map</h1>
+        <div class="small text-muted">
+            @if (Model.HasGoogleMapsKey)
+            {
+                <span>Google Maps</span>
+            }
+            else
+            {
+                <span>OpenStreetMap &amp; Leaflet</span>
+            }
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Intelligence" asp-action="Index" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-cloud-rain-heavy me-1"></i>Weather &amp; AI Risk
+        </a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Report" asp-action="Create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle me-1"></i>Submit Report
+            </a>
+        }
+    </div>
+</div>
+
+<div class="dg-card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Pilot Area</label>
+            <select id="filterArea" class="form-select form-select-sm">
+                <option value="">All Dhaka Areas</option>
+                @foreach (var area in Model.Areas)
+                {
+                    <option value="@area.AreaId" selected="@(Model.SelectedAreaId == area.AreaId)">@area.AreaName (@area.WardNumber)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Severity</label>
+            <select id="filterSeverity" class="form-select form-select-sm">
+                <option value="">All</option>
+                @foreach (var sev in Enum.GetValues<ReportSeverity>())
+                {
+                    <option value="@((int)sev)" selected="@(Model.SelectedSeverity == sev)">@sev</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Status</label>
+            <select id="filterStatus" class="form-select form-select-sm">
+                <option value="">All</option>
+                @foreach (var st in Enum.GetValues<ReportStatus>())
+                {
+                    <option value="@((int)st)" selected="@(Model.SelectedStatus == st)">@st</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" id="chkRiskZones" checked />
+                <label class="form-check-label small fw-semibold" for="chkRiskZones">AI Risk Zones</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" id="chkDrainHealth" checked />
+                <label class="form-check-label small fw-semibold" for="chkDrainHealth">Drain Health</label>
+            </div>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button id="btnApplyMapFilters" type="button" class="btn btn-primary btn-sm flex-grow-1">Apply</button>
+            <button id="btnResetMapFilters" type="button" class="btn btn-outline-secondary btn-sm">Reset</button>
+        </div>
+    </div>
+</div>
+
+<div class="dg-card p-3 mb-3">
+    <div id="dhakaExplorerMap" class="dg-map-container"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-2 small text-muted">
+        <div>
+            Legend:
+            <span class="badge badge-sev-Critical ms-1">Critical</span>
+            <span class="badge badge-sev-High ms-1">High</span>
+            <span class="badge badge-sev-Medium ms-1">Medium</span>
+            <span class="badge badge-sev-Low ms-1">Low</span>
+            <span class="ms-2">&bull; Shaded Circles = AI Area Risk Zones &bull; Dark-Border Dots = Monitored Drains</span>
+        </div>
+        <div id="markerCountLabel">Loading markers...</div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (Model.HasGoogleMapsKey)
+    {
+        <script src="https://maps.googleapis.com/maps/api/js?key=@Model.GoogleMapsApiKey"></script>
+    }
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const areaEl = document.getElementById('filterArea');
+            const sevEl = document.getElementById('filterSeverity');
+            const statusEl = document.getElementById('filterStatus');
+            const countEl = document.getElementById('markerCountLabel');
+            const chkRisk = document.getElementById('chkRiskZones');
+            const chkDrains = document.getElementById('chkDrainHealth');
+
+            function getFilters() {
+                return {
+                    areaId: areaEl.value,
+                    severity: sevEl.value,
+                    status: statusEl.value
+                };
+            }
+
+            DrainGuardMap.initExplorer({
+                elementId: 'dhakaExplorerMap',
+                hasGoogleKey: @Model.HasGoogleMapsKey.ToString().ToLowerInvariant(),
+                centerLat: @Model.CenterLat.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                centerLng: @Model.CenterLng.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                zoom: @Model.Zoom,
+                initialFilters: getFilters(),
+                onMarkersLoaded: function (markers) {
+                    countEl.textContent = `${markers.length} report location(s) displayed`;
+                }
+            });
+
+            function refreshLayers() {
+                if (window.DrainGuardToggleRiskLayer) {
+                    window.DrainGuardToggleRiskLayer(chkRisk.checked, chkDrains.checked);
+                }
+            }
+
+            chkRisk.addEventListener('change', refreshLayers);
+            chkDrains.addEventListener('change', refreshLayers);
+
+            document.getElementById('btnApplyMapFilters').addEventListener('click', function () {
+                if (window.DrainGuardReloadMap) window.DrainGuardReloadMap(getFilters());
+                refreshLayers();
+            });
+
+            document.getElementById('btnResetMapFilters').addEventListener('click', function () {
+                areaEl.value = '';
+                sevEl.value = '';
+                statusEl.value = '';
+                chkRisk.checked = true;
+                chkDrains.checked = true;
+                if (window.DrainGuardReloadMap) window.DrainGuardReloadMap({});
+                refreshLayers();
+            });
+        });
+    </script>
+}

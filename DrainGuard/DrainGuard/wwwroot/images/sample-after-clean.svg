@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#dcfce7"/>
+  <rect x="140" y="160" width="360" height="120" fill="#166534" rx="8"/>
+  <rect x="170" y="180" width="300" height="80" fill="#15803d" rx="4"/>
+  <text x="320" y="65" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" font-weight="bold" fill="#14532d">AFTER CLEANING</text>
+  <text x="320" y="225" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" fill="#bbf7d0">Drain grate cleared &amp; storm water flowing freely</text>
+</svg>
